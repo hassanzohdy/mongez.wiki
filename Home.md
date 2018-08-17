@@ -8,8 +8,6 @@
 - [Getting started](#getting-started)
 - [Contracts](#contracts)
 - [Macros](#macros)
-- [How to add new macro](#how-to-add-new-macro)
-    - [Available Macros](#available-macros)
 - [Managers](#managers)
     - [Available Managers](#available-managers)
 - [Traits](#traits)
@@ -71,37 +69,7 @@ Macros are used to extend `append` methods to existing classes on the runtime wi
 
 All macros should be placed in `app/Macros` directory.
 
-# How to add new macro
-
-Go to `config/organizer.php` and in the `macors` section add your macro as the key will be the original class and the value will be your `mixin` class as follows:
-
-```php
-'macros' => [
-    Illuminate\Support\Collection::class => HZ\Laravel\Organizer\App\Macros\Support\Collection::class
-]
-```
-
-So lets take the `Collection` class for example, let's assume we want to add more methods to the `Illuminate\Support\Collection` class like `wake` method.
-
-This method mainly applies a callback on the entire collection without the need of creating new one, which basically using the [array_walk() ](http://php.net/manual/en/function.array-walk.php) function.
-
-Let's assume we've a price list 
-
-`$priceList = collect([100, 200, 900, 500]);`
-
-Now let's get the same price list but with `10%` taxes added on it.
-
-```php
-$priceList->walk(function (& $price) {
-    $price += $price * 0.1;
-});
-```
-
-## Available Macros
-- [Illuminate\Support\Collection](./macros/collection) 
-- [Illuminate\Support\Str](./macros/str) 
-- [Illuminate\Support\Arr](./macros/arr) 
-- [Illuminate\Database\Schema\Blueprint](./macros/blueprint) 
+See full documentation about macros [here](./macros).
 
 # Managers
 
@@ -113,7 +81,6 @@ Managers should be used to **encapsulate** common methods between same classes l
 - [Item](./managers/item)
 - [RepositoryManager](./managers/repositories)
 - [ApiController](./managers/api)
-
 
 # Traits
 

@@ -93,7 +93,6 @@ Go to `config/organizer.php` and in the `macors` section add your macro as the k
 Now let's see how it works:
 
 ```php
-
 $numbers = collect([1, 2, 3]);
 
 $numbers->unshift(0);

@@ -8,14 +8,14 @@ All macros should be placed in `app/Macros` directory.
 - [Macros](#macros)
 - [Table of contents](#table-of-contents)
 - [Creating new macro](#creating-new-macro)
-    - [Creating Collection class](#creating-collection-class)
+- [Creating Collection class](#creating-collection-class)
 - [Available Macros](#available-macros)
 
 # Creating new macro
 
 Let's assume that we want to add the `unshift` method so we can add new element to the collection at the beginning of it.
 
-## Creating Collection class
+# Creating Collection class
 
 > Please note that the following example is already implemented in the [Collection macro class](./macros/collection) so you don't need to add it again.
  

@@ -106,5 +106,5 @@ See full documentation about database [here](./database).
 Helpers are groups of `classes` and helper `functions`.
 
 Mainly, helpers are used to do some functions for other classes.
-
+    
 See full documentation about helpers [here](./helpers).

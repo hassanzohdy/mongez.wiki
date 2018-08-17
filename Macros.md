@@ -105,4 +105,5 @@ $numbers->unshift(0);
 - [Illuminate\Support\Collection](./macros/collection) 
 - [Illuminate\Support\Str](./macros/str) 
 - [Illuminate\Support\Arr](./macros/arr) 
+- [Illuminate\Database\Query\Builder](./macros/Query Builder) 
 - [Illuminate\Database\Schema\Blueprint](./macros/blueprint) 

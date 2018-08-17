@@ -245,7 +245,7 @@ UsersRepository.php
     }
 ```
 
-let's go back again to `UsersController.php` method to update our `update` method there.
+let's go back again to `UsersController.php` to update our `update` method there.
 
 UsersController.php
 ```php
@@ -386,7 +386,7 @@ class UsersRepository implements RepositoryInterface
 > Please note that the `Arr` class is just an alias to `Illuminate\Support\Arr` class, this alias is set in the [alias section](./helpers#alias) of the `organizer.php` config file. 
 
 
-Because this method will have more options than the others, so i will chunk its code to make it easier to follow and not making thing go messy :D.
+Because this method will have more options than the others, so i will chunk its code to make it easier to follow and not making thing get messy :D.
 
 Now we added two more classes in the `use` section.
 The `Collection` as it is going to be our return type of the method.
@@ -512,7 +512,11 @@ class UsersRepository implements RepositoryInterface
     }
 ```
 
+> Please note that the `Item` class is just an alias to `HZ\Laravel\Organizer\App\Managers\Item` class, this alias is set in the [alias section](./helpers#alias) of the `organizer.php` config file. 
+
 > We added the `UserItem` as its required as a return type for the `get` method, see [RepositoryInterface](./contracts/repository). 
+
+Learn more about Items [here](./items).
 
 A very simple `get` method, we will get the uer object then send it to our User Item object to handle it 
 
@@ -571,10 +575,6 @@ UsersController.php
 ```
 
 Mainly the `send` method is automatically called in json responses so you won't need to call the `send` method. 
-
-> Please note that the `Item` class is just an alias to `HZ\Laravel\Organizer\App\Managers\Item` class, this alias is set in the [alias section](./helpers#alias) of the `organizer.php` config file. 
-
-Learn more about Items [here](./items).
 
 UsersApiController.php
 ```php

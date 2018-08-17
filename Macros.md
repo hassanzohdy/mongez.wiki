@@ -90,6 +90,18 @@ Go to `config/organizer.php` and in the `macors` section add your macro as the k
 ]
 ```
 
+Now let's see how it works:
+
+```php
+
+$numbers = collect([1, 2, 3]);
+
+$numbers->unshift(0);
+
+// now our collection contains [0, 1, 2, 3]
+
+```
+
 # Available Macros
 - [Illuminate\Support\Collection](./macros/collection) 
 - [Illuminate\Support\Str](./macros/str) 

@@ -10,7 +10,7 @@ This macro class extends the `Illuminate\Database\Query\Builder` class and the m
 
 
 # Adding the macro
-By default, the Query builder macro is enabled once you installed the package successfully.
+By default, the macro is enabled once you installed the package successfully.
 
 To enable/disable it go to `app/organizer.php` and add or remove the query macro in the `macros` section.
 

@@ -2,7 +2,7 @@
 
 The repository design pattern is a powerful strategy to map your data models and make it easier.
 
-# Table of contents
+
 - [Repositories](#repositories)
 - [Table of contents](#table-of-contents)
 - [What are repositories](#what-are-repositories)

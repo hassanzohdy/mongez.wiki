@@ -1,0 +1,50 @@
+# Macro Arr
+
+This macro class extends the `Illuminate\Support\Arr` class.
+
+- [Macro Arr](#macro-arr)
+- [Adding the macro](#adding-the-macro)
+- [Available methods](#available-methods)
+    - [Remove](#remove)
+        - [Method Syntax](#method-syntax)
+        - [Example](#example)
+
+
+# Adding the macro
+By default, the Query builder macro is enabled once you installed the package successfully.
+
+To enable/disable it go to `app/organizer.php` and add or remove the query macro in the `macros` section.
+
+```php
+
+    'macros' => [
+        Illuminate\Support\Arr::class => HZ\Laravel\Organizer\App\Macros\Support\Arr::class,
+    ],
+```
+
+# Available methods
+- [remove](#remove)
+  
+## Remove
+Remove value from the given array
+
+### Method Syntax
+`Arr::remove(mixed $value, array $array, bool $removeFirstOnly = false): array`
+
+### Example
+
+```php
+
+use Illuminate\Support\Arr;
+
+$numbers = [1, 2, 3, 4, 6, 1, 2];
+
+$numbers = Arr::remove(1, $numbers);
+
+dd($numbers); // [2, 3, 4, 6, 2]
+
+$numbers = Arr::remove(2, $numbers, true);
+
+dd($numbers); // [3, 4, 6, 2]
+
+```

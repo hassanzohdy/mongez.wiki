@@ -4,9 +4,8 @@ Macros are used to extend `append` methods to existing classes on the runtime wi
 
 All macros should be placed in `app/Macros` directory.
 
-# Table of contents
+
 - [Macros](#macros)
-- [Table of contents](#table-of-contents)
 - [Creating new macro](#creating-new-macro)
 - [Creating Collection class](#creating-collection-class)
 - [Available Macros](#available-macros)

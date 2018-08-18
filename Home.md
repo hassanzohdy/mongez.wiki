@@ -1,8 +1,6 @@
 # Laravel Organizer Documentation
 
-# Table of contents
 - [Laravel Organizer Documentation](#laravel-organizer-documentation)
-- [Table of contents](#table-of-contents)
 - [Requirements](#requirements)
 - [Installation](#installation)
 - [Getting started](#getting-started)

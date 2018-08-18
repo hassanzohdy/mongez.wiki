@@ -4,7 +4,6 @@ The repository design pattern is a powerful strategy to map your data models and
 
 
 - [Repositories](#repositories)
-- [Table of contents](#table-of-contents)
 - [What are repositories](#what-are-repositories)
 - [Repository methods](#repository-methods)
 - [Creating new repository](#creating-new-repository)
@@ -14,6 +13,7 @@ The repository design pattern is a powerful strategy to map your data models and
     - [Delete method](#delete-method)
     - [List method](#list-method)
     - [Get method](#get-method)
+- [Repository Manager](#repository-manager)
 
 # What are repositories
 
@@ -599,3 +599,6 @@ UsersApiController.php
         ]);
     }
 ```
+
+# Repository Manager
+There is a powerful `Manager` for repositories that is shipped with the package, the [RepositoryManager](./Repository-Manager) which will make your repositories extremely managed. 

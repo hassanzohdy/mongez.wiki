@@ -120,7 +120,7 @@ class UsersRepository implements RepositoryInterface
 }
 ```
 
-We created there a new repository that implements the [RepositoryInterface](./contracts/repository).
+We created there a new repository that implements the [RepositoryInterface](./contracts-repository).
 
 Then we implemented the `create` method to create new user.
 
@@ -514,7 +514,7 @@ class UsersRepository implements RepositoryInterface
 
 > Please note that the `Item` class is just an alias to `HZ\Laravel\Organizer\App\Managers\Item` class, this alias is set in the [alias section](./helpers#alias) of the `organizer.php` config file. 
 
-> We added the `UserItem` as its required as a return type for the `get` method, see [RepositoryInterface](./contracts/repository). 
+> We added the `UserItem` as its required as a return type for the `get` method, see [RepositoryInterface](./contracts-repository). 
 
 Learn more about Items [here](./items).
 

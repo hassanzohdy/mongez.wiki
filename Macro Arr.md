@@ -45,6 +45,7 @@ $numbers = Arr::remove(1, $numbers);
 
 dd($numbers); // [2, 3, 4, 6, 2]
 
+// remove the first matching value only
 $numbers = Arr::remove(2, $numbers, true);
 
 dd($numbers); // [3, 4, 6, 2]

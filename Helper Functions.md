@@ -83,7 +83,7 @@ Array
 Exactly the same as but after it prints out the given variable, the application script will stop execution using `die()` method after calling [pre()](#pre) method.
 
 
-# `str_remove_first`
+# str_remove_first
 
 `str_remove_first(string $needle, string $object): string`
 
@@ -120,6 +120,7 @@ $numbers = array_remove(1, $numbers);
 
 dd($numbers); // [2, 3, 4, 6, 2]
 
+// remove the first matching value only
 $numbers = array_remove(2, $numbers, true);
 
 dd($numbers); // [3, 4, 6, 2]

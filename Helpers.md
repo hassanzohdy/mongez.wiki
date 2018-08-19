@@ -8,6 +8,7 @@ Mainly, helpers are used to do some functions for other classes.
 - [Helper classes](#helper-classes)
 - [Helper Functions](#helper-functions)
 
+
 # Helper classes
 
 For example, the [Select class](./select-helper) is used to manage any passed selections to any [Repository](#repositories).

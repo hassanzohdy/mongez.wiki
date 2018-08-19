@@ -8,4 +8,4 @@ Most popular use for the `interfaces` are the database example.
 
 
 ## Available contracts
-- [RepositoryInterface](./contracts-repository)
+- [RepositoryInterface](./repository-contract)

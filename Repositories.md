@@ -22,7 +22,7 @@ Repositories are your database handler for each `module` | `section` of your app
 
 For example, the `UsersRepository` is responsible for handling everything related to the user regarding the **CRUD** operations.
 
-Every repository **MUST** implement the [Repository Interface](./contracts-repository) to make your code more generic and has its own standards.
+Every repository **MUST** implement the [Repository Interface](./repository-contract) to make your code more generic and has its own standards.
 
 # Creating new repository
 
@@ -56,7 +56,7 @@ The `users` key is used for easy access using the [repo()](./helper-functions#re
 
 # Repository methods
 
-Based on the [Repository Interface](./contracts-repository) we've the following methods that should be implemented in every repository.
+Based on the [Repository Interface](./repository-contract) we've the following methods that should be implemented in every repository.
 
 - [create](#create-method)
 - [update](#create-method)
@@ -151,7 +151,7 @@ class UsersRepository implements RepositoryInterface
 }
 ```
 
-We created there a new repository that implements the [RepositoryInterface](./contracts-repository).
+We created there a new repository that implements the [RepositoryInterface](./repository-contract).
 
 Then we implemented the `create` method to create new user.
 
@@ -545,7 +545,7 @@ class UsersRepository implements RepositoryInterface
 
 > Please note that the `Item` class is just an alias to `HZ\Laravel\Organizer\App\Managers\Item` class, this alias is set in the [alias section](./helpers#alias) of the `organizer.php` config file. 
 
-> We added the `UserItem` as its required as a return type for the `get` method, see [RepositoryInterface](./contracts-repository). 
+> We added the `UserItem` as its required as a return type for the `get` method, see [RepositoryInterface](./repository-contract). 
 
 Learn more about Items [here](./items).
 

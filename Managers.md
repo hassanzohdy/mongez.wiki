@@ -4,10 +4,8 @@ Managers should be used to **encapsulate** common methods between same classes l
 
 
 - [Managers](#managers)
-- [Table of contents](#table-of-contents)
 - [Available Managers](#available-managers)
 
 # Available Managers
-- [Item](./managers/item)
-- [RepositoryManager](./managers/repositories)
-- [ApiController](./managers/api)
+- [Item](./items)
+- [RepositoryManager](./repository-manager)

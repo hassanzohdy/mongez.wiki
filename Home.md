@@ -12,6 +12,7 @@
 - [Repositories](#repositories)
 - [Database](#database)
 - [Helpers](#helpers)
+- [Classes Aliasing](#classes-aliasing)
 
 # Requirements
 - Laravel `>=5.6` 
@@ -106,3 +107,35 @@ Helpers are groups of `classes` and helper `functions`.
 Mainly, helpers are used to do some functions for other classes.
     
 See full documentation about helpers [here](./helpers).
+
+
+# Classes Aliasing
+
+So many of these classes we've used above could be aliased for easy writing and modification later.
+
+So for example, If you're going to use the **Item** class many times, add it in the aliases list in `config/app.php` file under the `aliases` section. 
+
+```php
+
+'aliases' => [
+    'Item' => HZ\Laravel\Organizer\App\Managers\Item::class,
+],
+```
+
+Then change the use `HZ\Laravel\Organizer\App\Managers\Item` to `Item` directly.
+
+Here is a full list of my preferred aliases list.
+
+`config/app.php`
+```php
+    'aliases' => [
+        'Arr' => Illuminate\Support\Arr::class,
+        'Str' => Illuminate\Support\Str::class,
+        'Request' => Illuminate\Http\Request::class,
+        'Collection' => Illuminate\Support\Collection::class,
+        'Item' => HZ\Laravel\Organizer\App\Managers\Item::class,
+        'Model' => HZ\Laravel\Organizer\App\Helpers\Database\Eloquent\Model::class,
+        'RepositoryManager' => HZ\Laravel\Organizer\App\Managers\RepositoryManager::class,
+        'RepositoryTrait' => HZ\Laravel\Organizer\App\Traits\RepositoryTrait::class,
+    ],
+```

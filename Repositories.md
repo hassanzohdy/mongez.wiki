@@ -7,7 +7,7 @@ The repository design pattern is a powerful strategy to map your data models and
 - [What are repositories](#what-are-repositories)
 - [Creating new repository](#creating-new-repository)
 - [Repository methods](#repository-methods)
-- [Creating new repository](#creating-new-repository-1)
+- [Creating database tables](#creating-database-tables)
     - [Create Method](#create-method)
     - [Update Method](#update-method)
     - [Has method](#has-method)
@@ -65,7 +65,7 @@ Based on the [Repository Interface](./repository-contract) we've the following m
 - [list](#list-method)
 - [get](#get-method)
 
-# Creating new repository
+# Creating database tables
 
 Our main example here will be on users.
 
@@ -114,9 +114,9 @@ UsersRepository.php
 ```php
 namespace App\Repositories\Users;
 
-use Model;
 use App\Models\User\User;
 use App\Models\User\Permission;
+use Illuminate\Database\Eloquent\Model;
 use HZ\Laravel\Organizer\App\Contracts\RepositoryInterface;
 
 class UsersRepository implements RepositoryInterface
@@ -124,7 +124,7 @@ class UsersRepository implements RepositoryInterface
     /**
      * {@inheritDoc}
      */ 
-    public function create(Request $request): Model
+    public function create(Request $request): User
     {
         $user = new User;
 
@@ -151,17 +151,56 @@ class UsersRepository implements RepositoryInterface
 }
 ```
 
-We created there a new repository that implements the [RepositoryInterface](./repository-contract).
+The [RepositoryInterface](./repository-contract) requires to return the `Model` object for both methods `create` and `update`.
 
-Then we implemented the `create` method to create new user.
 
-> Please note that the `Model` class is just an alias to `HZ\Laravel\Organizer\App\Helpers\Database\Eloquent\Model` class, this alias is set in the [alias section](./helpers#alias) of the `organizer.php` config file. 
+But the `User` class is already an instance of `Model` so we can simply make it our return type and remove the `Model` class.
+
+```php
+namespace App\Repositories\Users;
+
+use App\Models\User\User;
+use App\Models\User\Permission;
+use HZ\Laravel\Organizer\App\Contracts\RepositoryInterface;
+
+class UsersRepository implements RepositoryInterface
+{
+    /**
+     * {@inheritDoc}
+     */ 
+    public function create(Request $request): User
+    {
+        $user = new User;
+
+        $user->first_name = $request->first_name;
+        $user->last_name = $request->last_name;
+        $user->email = $request->email;
+        
+        if ($request->image) {
+            $user->image = $request->image->store('images');
+        }
+
+        $user->save();
+
+        if ($request->permissions) {
+            foreach ($request->permissions as $permissionId) {
+                $permission = Permission::find($permissionId);
+
+                $user->permissions->save($permission);
+            }
+        }
+
+        return $user;
+    }
+}
+```
+
+Now we implemented the `create` method to create new user.
 
 Once we've created our user record, then we checked if there are any permissions sent `array of permission ids`.
 
 
 Now let's try this method on our controller
-
 
 UsersController.php
 
@@ -197,7 +236,7 @@ UsersRepository.php
     /**
      * {@inheritDoc}
      */ 
-    public function update(int $id, Request $request): Model
+    public function update(int $id, Request $request): User
     {
         $user = User::find($id);
 
@@ -385,11 +424,10 @@ UsersRepository.php
 
 namespace App\Repositories\Users;
 
-use Arr;
-use Model;
-use Collection;
 use App\Models\User\User;
+use Illuminate\Support\Arr;
 use App\Models\User\Permission;
+use Illuminate\Support\Collection;
 use HZ\Laravel\Organizer\App\Contracts\RepositoryInterface;
 
 class UsersRepository implements RepositoryInterface
@@ -411,11 +449,6 @@ class UsersRepository implements RepositoryInterface
         }
     }
 ```
-
-> Please note that the `Collection` class is just an alias to `Illuminate\Support\Collection` class, this alias is set in the [alias section](./helpers#alias) of the `organizer.php` config file. 
-
-> Please note that the `Arr` class is just an alias to `Illuminate\Support\Arr` class, this alias is set in the [alias section](./helpers#alias) of the `organizer.php` config file. 
-
 
 Because this method will have more options than the others, so i will chunk its code to make it easier to follow and not making thing get messy :D.
 
@@ -522,11 +555,10 @@ UsersRepository.php
 ```php
 namespace App\Repositories\Users;
 
-use Arr;
-use Model;
-use Collection;
 use App\Models\User\User;
+use Illuminate\Support\Arr;
 use App\Models\User\Permission;
+use Illuminate\Support\Collection;
 use App\Items\User\User as UserItem;
 use HZ\Laravel\Organizer\App\Contracts\RepositoryInterface;
 
@@ -543,8 +575,6 @@ class UsersRepository implements RepositoryInterface
     }
 ```
 
-> Please note that the `Item` class is just an alias to `HZ\Laravel\Organizer\App\Managers\Item` class, this alias is set in the [alias section](./helpers#alias) of the `organizer.php` config file. 
-
 > We added the `UserItem` as its required as a return type for the `get` method, see [RepositoryInterface](./repository-contract). 
 
 Learn more about Items [here](./items).
@@ -558,7 +588,7 @@ SO let's head to our User Item class in `app/Items/User/User.php`
 ```php
 namespace App\Items\User;
 
-use Item;
+use HZ\Laravel\Organizer\App\Managers\Item;
 
 class User extends Item 
 {
@@ -579,6 +609,7 @@ class User extends Item
     }
 }
 ```
+
 
 And that's it. now our User details is ready to be sent.
 
@@ -632,4 +663,4 @@ UsersApiController.php
 ```
 
 # Repository Manager
-There is a powerful `Manager` for repositories that is shipped with the package, the [RepositoryManager](./Repository-Manager) which will make your repositories extremely managed.**** 
+There is a powerful `Manager` for repositories that is shipped with the package, the [RepositoryManager](./repository-manager) which will make your repositories extremely managed.**** 

@@ -5,8 +5,9 @@ The repository design pattern is a powerful strategy to map your data models and
 
 - [Repositories](#repositories)
 - [What are repositories](#what-are-repositories)
-- [Repository methods](#repository-methods)
 - [Creating new repository](#creating-new-repository)
+- [Repository methods](#repository-methods)
+- [Creating new repository](#creating-new-repository-1)
     - [Create Method](#create-method)
     - [Update Method](#update-method)
     - [Has method](#has-method)
@@ -21,11 +22,41 @@ Repositories are your database handler for each `module` | `section` of your app
 
 For example, the `UsersRepository` is responsible for handling everything related to the user regarding the **CRUD** operations.
 
-Every repository **MUST** implement the [Repository Interface](./contracts/repositories) to make your code more generic and has its own standards.
+Every repository **MUST** implement the [Repository Interface](./contracts-repository) to make your code more generic and has its own standards.
+
+# Creating new repository
+
+Now let's see how to create new repository and register it.
+
+First create new file in `app/Repositories/Users/UsersRepository.php`.
+
+```php
+<?php 
+namespace App\Repositories\Users;
+
+use HZ\Laravel\Organizer\App\Contracts\RepositoryInterface;
+
+class UsersRepository implements RepositoryInterface
+{
+}
+```
+
+> I alway prefer grouping files/classes in one directory, so if we've for example users and users groups, then it should be saved in `Users` directory for example.
+
+Now go to `config/organizer.php` and in the `repositories` section add your **repository alias** as key and the repository class path as its value.
+
+```php
+
+    'repositories' => [
+         'users' => App\Repositories\Users\UsersRepository::class,
+    ],
+```
+
+The `users` key is used for easy access using the [repo()](./helper-functions#repo) function.
 
 # Repository methods
 
-Based on the [Repository Interface](./contracts/repositories) we've the following methods that should be implemented in every repository.
+Based on the [Repository Interface](./contracts-repository) we've the following methods that should be implemented in every repository.
 
 - [create](#create-method)
 - [update](#create-method)
@@ -601,4 +632,4 @@ UsersApiController.php
 ```
 
 # Repository Manager
-There is a powerful `Manager` for repositories that is shipped with the package, the [RepositoryManager](./Repository-Manager) which will make your repositories extremely managed. 
+There is a powerful `Manager` for repositories that is shipped with the package, the [RepositoryManager](./Repository-Manager) which will make your repositories extremely managed.**** 

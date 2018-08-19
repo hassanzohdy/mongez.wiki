@@ -28,6 +28,8 @@ To enable/disable it go to `app/organizer.php` and add or remove the macro in th
 ## Remove
 Remove value from the given array
 
+if the `$removeFirstOnly` argument is set to true, it will remove the first matching value only, otherwise `default` it will remove all values from the array.
+
 ### Method Syntax
 `Arr::remove(mixed $value, array $array, bool $removeFirstOnly = false): array`
 

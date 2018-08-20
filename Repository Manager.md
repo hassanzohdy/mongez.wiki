@@ -4,7 +4,7 @@ The `RepositoryManager` will make your repositories much easier to control and m
 
 Don't forget to read the [Repositories](./repositories) tutorial before continue.
 
-as every repository should `implement` the [RepositoryInterface](./repository-contact), our manager will do most of required methods for you and leave only one method [RepositoryInterface::get()](./repository-contact#get) for you to handle it by yourself.
+As every repository should `implement` the [RepositoryInterface](./repository-contact), our manager will do most of required methods for you and leave only one method [RepositoryInterface::get()](./repository-contact#get) for you to handle it by yourself.
 
 
 Now let's get started to see some real code in action.
@@ -25,7 +25,8 @@ Now let's get started to see some real code in action.
     - [Retrieval Mode](#retrieval-mode)
         - [Using soft delete](#using-soft-delete)
     - [Handling Selects](#handling-selects)
-    - [Filtering](#filtering)
+    - [Filtering records](#filtering-records)
+    - [Ordering records](#ordering-records)
 - [Available Methods](#available-methods)
 - [Available Constants](#available-constants)
 
@@ -87,11 +88,11 @@ You must define your **model** class name in the repository using the `const MOD
 
 So the flow of both methods works like this:
 
-- Gets the object model (creating new one in create) and (using the `find` method on update).
+- Gets the object model (creating new one on create) and (using the `find` method on update).
 - Calls the [setData()](#setdata) method to set common data between both methods.
 - Saves the model using the `save()` method.
 - Triggers the [onCreate()](/#onCreate) | [onUpdate()](#onUpdate) method to do any post actions after the successful transaction.
-- Triggers the [onSave()](/#onSave) method to handle any common post actions after the successful transaction.
+- Triggers the [onSave()](/#onSave) method to handle any common **between create and update** post actions after the successful transaction.
 
 - Returns the model object.
 
@@ -165,7 +166,7 @@ The repository manager will delete the record from database for the given id, so
 
 There are two triggers here happen for deleting, the `beforeDeleting` method and the `onDelete` method.
 
-So let's we want to remove the user permissions before deleting the user itself.
+let's say we want to remove the user permissions before deleting the user itself.
 
 
 ```php
@@ -321,7 +322,7 @@ So the full default values for the entire retrieval mode is:
 > Don't forget to index your `deleted_at` column for performance.
 
 
-Let's recap all of it so far and see how should your repository look like for default mode.
+Let's recap it all together, so far and see how should your repository look like for default mode.
 
 
 UsersRepository.php
@@ -374,7 +375,7 @@ So let's take an example for the normal may and the preferred way.
 
 Let's assume we want to get the following data:
 - user id
-- user name (first name and last name concatenated)
+- user name (first and last name concatenated)
 - user email
 - user group name
 
@@ -470,7 +471,7 @@ But you may use the `column()` method to define the proper table name for use li
 $this->where($this->column('id'), 763);
 ```
 
-Now let's go back to the code we wrote.
+Now let's go back to our code.
 
 Once the `list` method is called, a [Select](./select-helper) class is instantiated to handle the select array that is passed to the list method.
 
@@ -588,10 +589,9 @@ The same we did in the `name` value, we did it again for the group value but thi
 
 Don't forget that you can call the query builder methods dynamically without calling the `$this->query` property.
 
-> Remember that the `group` key is a reserved keyword in mysql, so we need to escape it by encapsulating it using the backtick ``.   
+> Remember that the `group` key is a reserved keyword in mysql, so we need to escape it by encapsulating it using the backtick `.   
 
-
-## Filtering
+## Filtering records
 
 We need a method to implement our `wheres` conditions to filter our returned records, so we need to implement the `filter` method as its an abstract method in the repository manager.
 
@@ -608,8 +608,7 @@ $users = $usersRepository->list([
 
 // or we may filter by email
 
-
-// filter by user group id
+// filter by user email
 $users = $usersRepository->list([
     'select' => ['id', 'name', 'emai', 'group'],
     'email' => $request->email,
@@ -644,14 +643,119 @@ and/or with email if it was passed as an option.
 
 The [option()](#option) is used to get any key passed to the `list` method.
 
-> Please note the `whereLike` method is not in laravel query builder by default, but it is implemented in the [Macro Query builder](./macro-query#whereLike) in this package. 
+> Please note the `whereLike` method is not in laravel query builder by default, but it is implemented in the [Macro Query builder](./macro-query#whereLike). 
+
+## Ordering records
+Now let's go to the final part of this tutorial which is the `orderBy` method.
+
+This method should be used to handle records sorting.
+
+By default the manager will sort records `id DESC` unless you override this.
+
+So let's see how it works in action
+
+someFile.php
+```php
+
+$users = $usersRepository->list([
+    'select' => ['id', 'name', 'emai', 'group'],
+    'groupId' => $request->group_id,
+    'orderBy' => [$request->order_by, $request->order_direction],
+]);
+
+```
+
+Now let's go to our repo to handle this ordering section.
+
+UsersRepository.php
+```php
+    /**
+     * {@inheritDoc}
+     */
+     protected function orderBy(array $orderBy)
+     {
+        $orderBy = array_filter($orderBy);
+
+        if (empty($orderBy)) {
+            $orderBy = [$this->column('id'), 'DESC'];
+        }
+
+        $this->query->orderBy(...$orderBy);
+     }
+```
+
+This is what happens in the manager, but what if we've something like this:
+
+
+someFile.php
+```php
+
+$users = $usersRepository->list([
+    'select' => ['id', 'name', 'emai', 'group'],
+    'groupId' => $request->group_id,
+    'orderBy' => ['name', 'DESC'],
+]);
+
+```
+
+Here we want to order our users by the user name or even by user group name, so that order by method won't work correctly as we don't have a `name` column in the users table.
+
+
+UsersRepository.php
+```php
+    /**
+     * {@inheritDoc}
+     */
+     protected function orderBy(array $orderBy)
+     {
+        $orderBy = array_filter($orderBy);
+
+        if (empty($orderBy)) {
+            $orderBy = [$this->column('id'), 'DESC'];
+        } else {
+            list($column, $direction) = $orderBy;
+
+            if ($column == 'name') {
+                $column = 'u.first_name';
+            } elseif ($column == 'group') {
+                $column = 'ug.name';
+            }
+        }
+
+        $this->query->orderBy(...$orderBy);
+     }
+```
+
+So first thing we did here is we split our order by array into two variables, the column name and the direction.
+
+So if the column name is `name` then we will replace it with `u.first_name` as this is what we've in our table.
+
+Same applies on the `group` name, we replaced it with `ug.name` as the users table doesn't have column name called `group` nor the users group table itself but `ug.name`.
+
+Remember, we made a join earlier in the select clause so we already have the user group alias name `ug`.
 
 # Available Methods
+- [option](#option)
+- [setOptions](#setOptions)
+- [setData](#setData)
+- [onCreate](#onCreate)
+- [onUpdate](#onUpdate)
+- [onSave](#onSave)
+- [updateModel](#updateModel)
+- [beforeDeleting](#beforeDeleting)
+- [onDelete](#onDelete)
+- [select](#select)
+- [filter](#filter)
+- [orderBy](#orderBy)
+- [column](#column)
+- [records](#records)
+- [first](#records)
 
 # Available Constants
 
-| Const       | Required | Description                                                                                                                                         |
-| ----------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| TABLE       | Yes      | Set the main table name                                                                                                                             |
-| TABLE_ALIAS | No       | Set the table alias name to use it in the entire query instead of the table name, this is useful if you're going to join many tables in your query. |
-
+| Constant        | Type     | For    | Required | Description                                                                                                                                         |
+| --------------- | -------- | ------ | -------- |
+| MODEL           | `string` | create | update   | delete                                                                                                                                              | Yes | Model class path. |
+| TABLE           | `string` | list   | Yes      | Set the main table name.                                                                                                                            |
+| TABLE_ALIAS     | `string` | list   | No       | Set the table alias name to use it in the entire query instead of the table name, this is useful if you're going to join many tables in your query. |
+| USE_SOFT_DELETE | `bool`   | list   | No       | Determine if repository will use soft deletes to check deleted records in the list method.                                                          |

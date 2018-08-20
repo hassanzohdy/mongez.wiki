@@ -43,6 +43,10 @@ Now let's get started to see some real code in action.
 - [orderBy](#orderby)
 - [column](#column)
 - [records](#records)
+- [Available Properties](#available-properties)
+    - [Example](#example-1)
+        - [The `$this->table` property](#the-this-table-property)
+        - [The `$this->query` property](#the-this-query-property)
 - [Available Constants](#available-constants)
 
 
@@ -1087,6 +1091,42 @@ Get the column name appended with the table/alias.
 Adjust records that were fetched from database
 
 This method is triggered after retrieving records from database in `list` method.
+
+
+# Available Properties
+
+The following properties are available in any method related to the `list` method.
+
+- `query` Contains the query builder object
+- `table` Contains the table or table alias name.
+
+
+## Example
+
+```php
+
+    /**
+     * {@inheritDoc}
+     */
+    protected function orderBy(array $orderBy)
+    {
+        $this->query->orderBy($this->table . '.id', 'DESC');
+    } 
+```
+
+### The `$this->table` property
+
+If you set a value to the `TABLE_ALIAS` constant, then it will be the value of that constant, otherwise it will be the value of `TABLE` constant. 
+
+### The `$this->query` property
+
+Because this class has `orderBy` method, so we can't call it dynamically as it will lead us to infinity loop of call stack.
+
+In this case, we need to set it directly to the `query` property.
+
+
+> Don't forget that there is a `select` method in the repository manager, so don't try to use `$this->select(...$columns)` to set columns, otherwise use the `Select` class as illustrated earlier.
+
 
 # Available Constants
 

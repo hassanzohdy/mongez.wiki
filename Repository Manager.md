@@ -27,7 +27,22 @@ Now let's get started to see some real code in action.
     - [Handling Selects](#handling-selects)
     - [Filtering records](#filtering-records)
     - [Ordering records](#ordering-records)
+    - [Managing Records](#managing-records)
+- [Final repository](#final-repository)
 - [Available Methods](#available-methods)
+- [setData](#setdata)
+- [onCreate](#oncreate)
+- [onUpdate](#onupdate)
+- [onSave](#onsave)
+- [updateModel](#updatemodel)
+- [beforeDeleting](#beforedeleting)
+- [onDelete](#ondelete)
+- [option](#option)
+- [select](#select)
+- [filter](#filter)
+- [orderBy](#orderby)
+- [column](#column)
+- [records](#records)
 - [Available Constants](#available-constants)
 
 
@@ -143,6 +158,9 @@ So far we added our model class and implemented the `setData` method to set our 
 As we're not going to do any special thing after creating or updating the model but handling the `permissions`, so we'll use the `onSave` method to handle it for us.
 
 ```php
+    /**
+     * {@inheritDoc}
+     */ 
     protected function onSave(User $user, Request $request)
     {
         // clear all permissions 
@@ -646,7 +664,7 @@ The [option()](#option) is used to get any key passed to the `list` method.
 > Please note the `whereLike` method is not in laravel query builder by default, but it is implemented in the [Macro Query builder](./macro-query#whereLike). 
 
 ## Ordering records
-Now let's go to the final part of this tutorial which is the `orderBy` method.
+Now lets see how to implement the `orderBy` method.
 
 This method should be used to handle records sorting.
 
@@ -674,8 +692,6 @@ UsersRepository.php
      */
      protected function orderBy(array $orderBy)
      {
-        $orderBy = array_filter($orderBy);
-
         if (empty($orderBy)) {
             $orderBy = [$this->column('id'), 'DESC'];
         }
@@ -684,7 +700,7 @@ UsersRepository.php
      }
 ```
 
-This is what happens in the manager, but what if we've something like this:
+This is what happens in the manager, but what if we've something like:
 
 
 someFile.php
@@ -708,8 +724,6 @@ UsersRepository.php
      */
      protected function orderBy(array $orderBy)
      {
-        $orderBy = array_filter($orderBy);
-
         if (empty($orderBy)) {
             $orderBy = [$this->column('id'), 'DESC'];
         } else {
@@ -734,9 +748,199 @@ Same applies on the `group` name, we replaced it with `ug.name` as the users tab
 
 Remember, we made a join earlier in the select clause so we already have the user group alias name `ug`.
 
+
+## Managing Records
+Now let's go to the final part of this tutorial which is managing records.
+
+This method will be triggered after the query is executed and returned the records from the database.
+
+Sometimes we want to map these records to do some operations on the returned records.
+
+Let's say we've in our users table `image` fields which holds the relative image path to the user, but we need to get the full absolute path for the image.
+
+UsersRepository.php
+
+```php
+
+namespace App\Repositories\Users;
+
+use App\Models\User\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use HZ\Laravel\Organizer\App\Managers\RepositoryManager;
+use HZ\Laravel\Organizer\App\Contracts\RepositoryInterface;
+
+class UsersRepository extends RepositoryManager implements RepositoryInterface
+{
+    /**
+     * {@inheritDoc}
+     */
+    protected function records(Collection $records): Collection
+    {
+        // set an absolute image for every user
+        return $records->map(function ($user) {
+            if (! empty($user->image)) {
+                $user->image = url($user->image);
+            }
+
+            return $user;
+        });
+    } 
+}
+```
+
+# Final repository
+
+Here is the final repository for all operations we've done in this tutorial
+
+
+```php
+
+namespace App\Repositories\Users;
+
+use App\Models\User\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use HZ\Laravel\Organizer\App\Managers\RepositoryManager;
+use HZ\Laravel\Organizer\App\Contracts\RepositoryInterface;
+
+class UsersRepository extends RepositoryManager implements RepositoryInterface
+{
+    /**
+     * {@inheritDoc}
+     */
+    const MODEL = User::class;
+
+    /**
+     * {@inheritDoc}
+     */
+    const TABLE = 'users';
+    
+    /**
+     * {@inheritDoc}
+     */
+    const TABLE_ALIAS = 'u';
+
+    /**
+     * {@inheritDoc}
+     */
+    protected function setData(User $user, Request $request)
+    {
+        $user->first_name = $request->first_name;
+        $user->last_name = $request->last_name;
+        $user->email = $request->email;
+        
+        if ($request->image) {
+            $user->image = $request->image->store('images');
+        }
+
+        if ($request->password) {
+            $user->password = bcrypt($request->password);
+        }
+    } 
+
+    /**
+     * {@inheritDoc}
+     */ 
+    protected function onSave(User $user, Request $request)
+    {
+        // clear all permissions 
+        $user->permissions->delete();
+
+        if ($request->permissions) {
+            foreach ($request->permissions as $permissionId) {
+                $permission = Permission::find($permissionId);
+
+                $user->permissions->save($permission);
+            }
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    protected function select()
+    {
+        // Append all columns that don't need any work on it like, id and email
+        foreach (['id', 'email', 'user_group_id'] as $column) {
+            $this->select->replace($column, $this->column($column));
+        }
+
+        // check if the `name` key is passed to the select list
+        if ($this->select->has('name')) {
+            $this->select->remove('name');
+            $this->select->add($this->raw('CONCAT(u.first_name, " ", u.last_name) as name'));
+
+            // or we could do it in one method using the replace method
+            $this->select->replace('name', $this->raw('CONCAT(u.first_name, " ", u.last_name) as name'));
+        }
+
+        // check if the `group` value is sent to the select list
+        if ($this->select->has('group')) {
+            $this->select->remove('group');
+
+            // now let's make a join with the user groups table
+            $this->join('user_groups as ug', 'ug.id', '=', 'u.user_group_id');
+
+            $this->select->add('ug.name as `group`');
+        }
+    } 
+    
+    /**
+     * {@inheritDoc}
+     */
+    protected function filter() 
+    {
+        // filter by user group id
+        if ($userGroupId = $this->option('groupId')) {
+            $this->where($this->column('user_group_id', $userGroupId));
+        }
+
+        // filter by email
+        if ($email= $this->option('email')) {
+            $this->whereLike($this->column('email', $email));
+        }
+    }  
+
+    /**
+     * {@inheritDoc}
+     */
+     protected function orderBy(array $orderBy)
+     {
+        if (empty($orderBy)) {
+            $orderBy = [$this->column('id'), 'DESC'];
+        } else {
+            list($column, $direction) = $orderBy;
+
+            if ($column == 'name') {
+                $column = 'u.first_name';
+            } elseif ($column == 'group') {
+                $column = 'ug.name';
+            }
+        }
+
+        $this->query->orderBy(...$orderBy);
+     }
+
+    /**
+     * {@inheritDoc}
+     */
+    protected function records(Collection $records): Collection
+    {
+        // set an absolute image for every user
+        return $records->map(function ($user) {
+            if (! empty($user->image)) {
+                $user->image = url($user->image);
+            }
+
+            return $user;
+        });
+    } 
+}
+```
+
+
 # Available Methods
-- [option](#option)
-- [setOptions](#setOptions)
 - [setData](#setData)
 - [onCreate](#onCreate)
 - [onUpdate](#onUpdate)
@@ -744,12 +948,145 @@ Remember, we made a join earlier in the select clause so we already have the use
 - [updateModel](#updateModel)
 - [beforeDeleting](#beforeDeleting)
 - [onDelete](#onDelete)
+- [option](#option)
 - [select](#select)
 - [filter](#filter)
 - [orderBy](#orderBy)
 - [column](#column)
 - [records](#records)
 - [first](#records)
+
+# setData
+`abstract setData(\Illuminate\Database\Eloquent\Model $model, \Illuminate\Http\Request $request): void`
+
+Set data to the model.
+
+This method is triggered on create and update as it will be a useful method to set model data once instead of adding it on create and adding it again on update.
+
+> This is an abstract method, it has to be implemented in every repository.
+
+
+# onCreate
+`onCreate(\Illuminate\Database\Eloquent\Model $model, \Illuminate\Http\Request $request): void`
+
+This method will be triggered after creating new record in database.
+
+# onUpdate
+`onCreate(\Illuminate\Database\Eloquent\Model $model, \Illuminate\Http\Request $request): void`
+
+This method will be triggered after record is updated.
+
+# onSave
+`onCreate(\Illuminate\Database\Eloquent\Model $model, \Illuminate\Http\Request $request): void`
+
+This method will be triggered after creating or updating.
+
+# updateModel
+`updateModel(\Illuminate\Database\Eloquent\Model $model, array $columns): void`
+
+Update record for the given model.
+
+This is a very helpful method to update the given model and pass an array of columns or key/value pairs to be set to the model.
+
+Let's see some examples on how to use it.
+
+```php
+    /**
+     * {@inheritDoc}
+     */  
+    protected function onSave($user, $request)
+    {
+        // now model has been saved 
+        // so let's save some other models 
+        // let's assume we want save user profile settings directly from the request
+
+        // let's assume the profileSettings will have the following names
+        // [job, education, age, mobile, country, city, state]
+        // so these names are stored in array called profile_settings
+        $profileSettings = $request->profile_settings;
+
+        // now we will add the user id to array
+        $profileSettings['user_id'] = $user->id;
+
+        $userProfileModel = new UserProfile;
+
+        // pass the model and the data that will be saved in database
+        // what happens in the method internally, it loops through the given `key/value` array and assign each key to the model for its value.
+        $this->updateModel($userProfileModel, $profileSettings);
+
+        // another way to update model
+
+        // lets say that the previous profile settings were not attached to `profile_settings` so we will access it directly through the $_POSt, for example $age = $request->age; instead of $age = $request->profile_settings['age'];
+
+        // normal indexed array
+        $profileSettings = ['job', 'education', 'age', 'mobile', 'country', 'city', 'state'];
+
+        $this->updateModel($userProfileModel, $profileSettings);
+
+        // But wait!, we forgot to assign the user id to that indexed array, well no problem, we can pass combined indexed and associated array to the method and it will handle it too.
+        $profileSettings['user_id'] = $user->id;
+        
+        $this->updateModel($userProfileModel, $profileSettings);        
+    }
+```
+
+# beforeDeleting
+`beforeDeleting(\Illuminate\Database\Eloquent\Model $model): void`
+
+This method is triggered before deleting the model.
+
+# onDelete
+
+`onDelete(\Illuminate\Database\Eloquent\Model $model, int $id): void`
+
+This method is triggered after deleting the model.
+
+> The id is passed as second argument.
+
+# option
+
+`option(string $key, $default = null): mixed`
+
+Get value from the passed options to the `list` method
+
+If the option doesn't exists in options list, return the default value
+
+# select
+`abstract select(): void`
+
+This method is responsible for handling everything related to the select clause.
+
+> This is an abstract method, it has to be implemented in every repository.
+
+> This method is triggered after creating new object of the query builder.
+
+# filter
+`abstract filter(): void`
+
+This method is responsible for handling everything related to filtering records.
+
+> This is an abstract method, it has to be implemented in every repository.
+
+> This method is triggered after handling the [Soft deleting](#retrieval-mode).
+
+# orderBy
+`orderBy(array $orderByOptions): void`
+
+This method is responsible for handling the order by clause.
+
+
+# column
+`column(string $column): string`
+
+Get the column name appended with the table/alias.
+
+# records
+
+`records(\Illuminate\Support\Collection $records): \Illuminate\Support\Collection`
+
+Adjust records that were fetched from database
+
+This method is triggered after retrieving records from database in `list` method.
 
 # Available Constants
 

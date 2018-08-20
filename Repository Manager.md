@@ -6,13 +6,27 @@ Don't forget to read the [Repositories](./repositories) tutorial before continue
 
 as every repository should `implement` the [RepositoryInterface](./repository-contact), our manager will do most of required methods for you and leave only one method [RepositoryInterface::get()](./repository-contact#get) for you to handle it by yourself.
 
+
 Now let's get started to see some real code in action.
 
 - [RepositoryManager](#repositorymanager)
 - [RepositoryTrait](#repositorytrait)
+- [Users groups](#users-groups)
 - [Usage](#usage)
 - [Creating users repository](#creating-users-repository)
 - [Managing the Create/Update methods](#managing-the-createupdate-methods)
+    - [Example](#example)
+- [Deleting records](#deleting-records)
+- [The `get` method](#the-get-method)
+- [The `has` method](#the-has-method)
+- [Listing](#listing)
+    - [The query builder](#the-query-builder)
+    - [List constants](#list-constants)
+    - [Retrieval Mode](#retrieval-mode)
+        - [Using soft delete](#using-soft-delete)
+    - [Handling Selects](#handling-selects)
+    - [Filtering](#filtering)
+- [Available Methods](#available-methods)
 - [Available Constants](#available-constants)
 
 
@@ -26,12 +40,24 @@ For example:
 
 $usersRepository = $this->users;
 $postsRepository = $this->posts;
+
 ```
+
+
+# Users groups
+In this tutorial we will add one more simple table to clarify how to use options with more readable filtering.
+
+`user_groups` table
+```
+id int auto_increment PRIMARY
+name varchar(64)
+```
+
+So every user has its own group so there will be one more column in the `users` table called `user_group_id`.
 
 # Usage
 
 So let's take the same example in our [Repository tutorial](./repositories#creating-new-repository) and see how to implement it with the repository manager.
-
 
 # Creating users repository
 
@@ -57,13 +83,570 @@ class UsersRepository extends RepositoryManager implements RepositoryInterface
 
 The manager will implement both methods `create` and `update` but in a neat way.
 
+You must define your **model** class name in the repository using the `const MODEL` in the beginning of your class. 
+
 So the flow of both methods works like this:
 
 - Gets the object model (creating new one in create) and (using the `find` method on update).
 - Calls the [setData()](#setdata) method to set common data between both methods.
 - Saves the model using the `save()` method.
-- Triggers the [onCreate()](/#onCreate) | [onUpdate()][#onUpdate] method to do any post actions after the successful transaction.
+- Triggers the [onCreate()](/#onCreate) | [onUpdate()](#onUpdate) method to do any post actions after the successful transaction.
+- Triggers the [onSave()](/#onSave) method to handle any common post actions after the successful transaction.
+
 - Returns the model object.
+
+> Please note that the `setData()` method is abstract, therefore it has to be implemented in every child repository.
+
+## Example
+
+OK now let's to create and update user based on our main example.
+
+```php
+<?php
+namespace App\Repositories\Users;
+
+use App\Models\User\User;
+use Illuminate\Http\Request;
+use HZ\Laravel\Organizer\App\Managers\RepositoryManager;
+use HZ\Laravel\Organizer\App\Contracts\RepositoryInterface;
+
+class UsersRepository extends RepositoryManager implements RepositoryInterface
+{
+    /**
+     * {@inheritDoc}
+     */
+    const MODEL = User::class;
+
+    /**
+     * {@inheritDoc}
+     */
+    protected function setData(User $user, Request $request)
+    {
+        $user->first_name = $request->first_name;
+        $user->last_name = $request->last_name;
+        $user->email = $request->email;
+        
+        if ($request->image) {
+            $user->image = $request->image->store('images');
+        }
+
+        if ($request->password) {
+            $user->password = bcrypt($request->password);
+        }
+    } 
+}
+```
+
+So far we added our model class and implemented the `setData` method to set our info in both create and update methods. 
+
+As we're not going to do any special thing after creating or updating the model but handling the `permissions`, so we'll use the `onSave` method to handle it for us.
+
+```php
+    protected function onSave(User $user, Request $request)
+    {
+        // clear all permissions 
+        $user->permissions->delete();
+
+        if ($request->permissions) {
+            foreach ($request->permissions as $permissionId) {
+                $permission = Permission::find($permissionId);
+
+                $user->permissions->save($permission);
+            }
+        }
+    }
+```
+
+We will remove any permissions in both transactions, the insert and the update as if we're inserting new user, then the database won't complain from the not found records to be deleted.
+
+# Deleting records
+
+The repository manager will delete the record from database for the given id, so the `const MODEL` also required here to delete the record.
+
+There are two triggers here happen for deleting, the `beforeDeleting` method and the `onDelete` method.
+
+So let's we want to remove the user permissions before deleting the user itself.
+
+
+```php
+/**
+ * {@inheritDoc}
+ */
+protected function beforeDeleting(User $user)
+{
+    $user->permissions->delete();
+} 
+```
+
+# The `get` method
+This is the only `unimplemented` method in the [Repository Contract](./repository-contract) methods as it should return a full details about the user/model so it's up to you to implement it.
+
+# The `has` method
+This method is implemented by the manager so you don't have to re-implement it for basic checking.
+
+
+# Listing 
+Now let's head to the biggy method here, the `list` method.
+
+This method can/should accept various types of passed options to it and it's really implemented in the repository manager to make it much simpler.
+
+
+## The query builder
+
+In the list method it runs using the query builder so you can call the [query builder](https://laravel.com/docs/5.6/queries) methods dynamically.
+
+You can also use the query builder object in any method related to the `list` method like `RepositoryManager::select` or `RepositoryManager::filter` method using the query property `$this->query->...` .
+
+So let's you want to do a where clause while yuo're implementing the `select` method then you could do it in two ways:
+
+1- Dynamic way
+
+```php
+
+protected function select() 
+{
+    $this->where('name' , 'LIKE', '%my-name%');
+}
+```
+
+2- Direct way
+
+```php
+
+protected function select() 
+{
+    $this->query->where('name' , 'LIKE', '%my-name%');
+}
+```
+
+## List constants
+
+The list method can be handled with some constants to make it easier for you to manage it.
+
+- `TABLE`: **String** required , set the main table name
+- `TABLE_ALIAS`: **String** optional, set the table alias name to be used instead of table name as it makes it easier if the query has many joins.
+- `USING_SOFT_DELETE`: **Bool** optional default `true`, if yuo're using soft deletes in your models then this constant should be set to `true`. 
+- `RETRIEVAL_MODE`: **String** optional, by default the value of this constant is `self::RETRIEVE_ACTIVE_RECORDS` which means it will retrieve only the `undeleted` records, you'can override it when you pass the options to the list method, [see this example](#retrieval-mode).
+  
+
+## Retrieval Mode
+Using [soft deleting](https://laravel.com/docs/5.6/eloquent#soft-deleting) is handled here pretty simple and here are some examples for it.
+
+### Using soft delete 
+By default all repositories will be treated as it's using soft deletes which you can enable/disable it by the defining the `USING_SOFT_DELETE` constant.
+ 
+```php
+    /**
+     * {@inheritDoc}
+     */
+    const USING_SOFT_DELETE = true;
+```
+
+As we said this is the default value for using soft deletes, if you set it to false then you don't have to read the rest of this section.
+
+If you're using different column than the `deleted_at`, then you may specify it too.
+
+```php
+    /**
+     * {@inheritDoc}
+     */
+    const USING_SOFT_DELETE = true;
+
+    /**
+     * {@inheritDoc}
+     */
+    const DELETED_AT = 'deleted_at';
+```
+
+Every time the `list` method is called only the **active** `un-deleted` records will be retrieved as we will run the `whereNull` at the beginning of the method before anything else.
+
+You may change what type of records you want to get, as you may want to get all/active/deleted records based on your use case.
+
+You can of course override all of the above settings when you call the `list` method.
+
+```php
+
+use RepositoryManager;
+
+$usersRepository = repo('users');
+
+
+// get only active records ---> default
+$users = $usersRepository->list([
+    'select' => ['id', 'name', 'email', 'created_at'],
+    'limit' => 30,
+    'page' => 1,
+]);
+
+// get all records
+$users = $usersRepository->list([
+    'select' => ['id', 'name', 'email', 'created_at'],
+    'limit' => 30,
+    'page' => 1,
+    RepositoryManager::RETRIEVE_MODE = > RepositoryManager::RETRIEVE_ALL_RECORDS,
+]);
+
+
+// get only deleted records
+$users = $usersRepository->list([
+    'select' => ['id', 'name', 'email', 'created_at'],
+    'limit' => 30,
+    'page' => 1,
+    RepositoryManager::RETRIEVE_MODE = > RepositoryManager::RETRIEVE_DELETED_RECORDS,
+]);
+```
+
+You may also set the default retrieval mode using the `DEFAULT_RETRIEVAL_MODE` constant in your repository.
+
+So the full default values for the entire retrieval mode is:
+
+```php
+    /**
+     * {@inheritDoc}
+     */
+    const USING_SOFT_DELETE = true;
+
+    /**
+     * {@inheritDoc}
+     */
+    const DELETED_AT = 'deleted_at';
+
+    
+    /**
+     * {@inheritDoc}
+     */
+    const DEFAULT_RETRIEVAL_MODE = self::RETRIEVE_ACTIVE_RECORDS;
+```
+
+> Don't forget to index your `deleted_at` column for performance.
+
+
+Let's recap all of it so far and see how should your repository look like for default mode.
+
+
+UsersRepository.php
+```php
+<?php
+namespace App\Repositories\Users;
+
+use App\Models\User\User;
+use Illuminate\Http\Request;
+use HZ\Laravel\Organizer\App\Managers\RepositoryManager;
+use HZ\Laravel\Organizer\App\Contracts\RepositoryInterface;
+
+class UsersRepository extends RepositoryManager implements RepositoryInterface
+{
+    /**
+     * {@inheritDoc}
+     */
+    const MODEL = User::class;
+
+    /**
+     * {@inheritDoc}
+     */
+    const TABLE = 'users';
+
+    /**
+     * {@inheritDoc}
+     */
+    protected function setData(User $user, Request $request)
+    {
+        $user->first_name = $request->first_name;
+        $user->last_name = $request->last_name;
+        $user->email = $request->email;
+        
+        if ($request->image) {
+            $user->image = $request->image->store('images');
+        }
+
+        if ($request->password) {
+            $user->password = bcrypt($request->password);
+        }
+    } 
+}
+```
+
+## Handling Selects
+
+Passing column names to the repository to get it would be little ugly and would make you update your code each time you modify your database.
+
+So let's take an example for the normal may and the preferred way.
+
+Let's assume we want to get the following data:
+- user id
+- user name (first name and last name concatenated)
+- user email
+- user group name
+
+So in a normal way you would make a join with the `user_groups` table to get the user group name, your query will be something like:
+
+```php
+
+$users = DB::table('users')->join('user_groups' 'users.user_group_id', '=', 'user_groups.id')->select('users.id', 'users.email', 'user_groups.name as `group`')->selectRaw('CONCAT(users.first_name, " ", users.last_name) as `name`')->get();
+```
+
+If we're going to use our repository list method then the method call will be something like this:
+
+```php
+
+$users = $usersRepository->list([
+    'select' => ['users.id', 'users.email', 'user_groups.name as `group`', DB::raw('CONCAT(users.first_name, " ", users.last_name) as `name`')],
+]);
+
+```
+
+Seems to be more harder each time you want to get the users with different columns selection.
+
+
+Now let's see how we're going to do it using the repository manager.
+
+First let's see how we will call our method:
+
+```php
+
+$users = $usersRepository->list([
+    'select' => ['id', 'name', 'email', 'group'],
+]);
+
+```
+
+Very simple and neat, right? That's the main purpose here for the repositories in general and the repository manager particularly.
+
+Let's see how to implement it in our `UsersRepository`.
+
+UsersRepository.php
+```php
+<?php
+namespace App\Repositories\Users;
+
+use App\Models\User\User;
+use Illuminate\Http\Request;
+use HZ\Laravel\Organizer\App\Managers\RepositoryManager;
+use HZ\Laravel\Organizer\App\Contracts\RepositoryInterface;
+
+class UsersRepository extends RepositoryManager implements RepositoryInterface
+{
+    /**
+     * {@inheritDoc}
+     */
+    const TABLE = 'users';
+    
+    /**
+     * {@inheritDoc}
+     */
+    const TABLE_ALIAS = 'u';
+
+    /**
+     * {@inheritDoc}
+     */
+    protected function select()
+    {
+        // Append all columns that don't need any work on it like, id and email
+        foreach (['id', 'email', 'user_group_id'] as $column) {
+            $this->select->replace($column, $this->column($column));
+        }
+    } 
+}
+```
+
+Now let's see what have we done here.
+
+- We set our table name using the `TABLE` constant.
+- We set our table alias name using the `TABLE_ALIAS` constant.
+
+Next we need to implement the `select` method as it is an `abstract` method in the repository manager.
+
+Once we set our table alias name then it will be used in the entire query instead of the table name.
+
+So if we want to make a `where` condition for the id we may write it like this:
+
+```php
+$this->where('u.id', 763);
+```
+
+But you may use the `column()` method to define the proper table name for use like this:
+
+```php
+$this->where($this->column('id'), 763);
+```
+
+Now let's go back to the code we wrote.
+
+Once the `list` method is called, a [Select](./select-helper) class is instantiated to handle the select array that is passed to the list method.
+
+So what we've did so far is we replaced our main columns that may or may not be selected to append it with the table name, which in this case will be the `u` alias.
+
+The [Select::replace()](./select-helper#replace) will check first if the given column exists in the select or not, if not then it will skip the replacement.
+
+Now let's continue.
+
+
+UsersRepository.php
+```php
+<?php
+namespace App\Repositories\Users;
+
+use App\Models\User\User;
+use Illuminate\Http\Request;
+use HZ\Laravel\Organizer\App\Managers\RepositoryManager;
+use HZ\Laravel\Organizer\App\Contracts\RepositoryInterface;
+
+class UsersRepository extends RepositoryManager implements RepositoryInterface
+{
+    /**
+     * {@inheritDoc}
+     */
+    const TABLE = 'users';
+    
+    /**
+     * {@inheritDoc}
+     */
+    const TABLE_ALIAS = 'u';
+
+    /**
+     * {@inheritDoc}
+     */
+    protected function select()
+    {
+        // Append all columns that don't need any work on it like, id and email
+        foreach (['id', 'email', 'user_group_id'] as $column) {
+            $this->select->replace($column, $this->column($column));
+        }
+
+        // check if the `name` key is passed to the select list
+        if ($this->select->has('name')) {
+            $this->select->remove('name');
+            $this->select->add($this->raw('CONCAT(u.first_name, " ", u.last_name) as name'));
+
+            // or we could do it in one method using the replace method
+            $this->select->replace('name', $this->raw('CONCAT(u.first_name, " ", u.last_name) as name'));
+        }
+    } 
+}
+```
+
+If the `name` value is sent to the `select` list, then we will replace it by removing it from the list and add the corresponding database sql for it.
+
+Now let's manage the `group` value to get the user group name.
+
+
+UsersRepository.php
+```php
+<?php
+namespace App\Repositories\Users;
+
+use App\Models\User\User;
+use Illuminate\Http\Request;
+use HZ\Laravel\Organizer\App\Managers\RepositoryManager;
+use HZ\Laravel\Organizer\App\Contracts\RepositoryInterface;
+
+class UsersRepository extends RepositoryManager implements RepositoryInterface
+{
+    /**
+     * {@inheritDoc}
+     */
+    const TABLE = 'users';
+    
+    /**
+     * {@inheritDoc}
+     */
+    const TABLE_ALIAS = 'u';
+
+    /**
+     * {@inheritDoc}
+     */
+    protected function select()
+    {
+        // Append all columns that don't need any work on it like, id and email
+        foreach (['id', 'email', 'user_group_id'] as $column) {
+            $this->select->replace($column, $this->column($column));
+        }
+
+        // check if the `name` key is passed to the select list
+        if ($this->select->has('name')) {
+            $this->select->remove('name');
+            $this->select->add($this->raw('CONCAT(u.first_name, " ", u.last_name) as name'));
+
+            // or we could do it in one method using the replace method
+            $this->select->replace('name', $this->raw('CONCAT(u.first_name, " ", u.last_name) as name'));
+        }
+
+        // check if the `group` value is sent to the select list
+        if ($this->select->has('group')) {
+            $this->select->remove('group');
+
+            // now let's make a join with the user groups table
+            $this->join('user_groups as ug', 'ug.id', '=', 'u.user_group_id');
+
+            $this->select->add('ug.name as `group`');
+        }
+    } 
+}
+```
+
+The same we did in the `name` value, we did it again for the group value but this time we made a join with the `user_groups` table.
+
+Don't forget that you can call the query builder methods dynamically without calling the `$this->query` property.
+
+> Remember that the `group` key is a reserved keyword in mysql, so we need to escape it by encapsulating it using the backtick ``.   
+
+
+## Filtering
+
+We need a method to implement our `wheres` conditions to filter our returned records, so we need to implement the `filter` method as its an abstract method in the repository manager.
+
+Let's say we want to get users for certain group(s) or search for user by email(s).
+
+```php
+
+// filter by user group id
+$users = $usersRepository->list([
+    'select' => ['id', 'name', 'emai', 'group'],
+    'groupId' => $request->group_id,
+]);
+
+
+// or we may filter by email
+
+
+// filter by user group id
+$users = $usersRepository->list([
+    'select' => ['id', 'name', 'emai', 'group'],
+    'email' => $request->email,
+]);
+```
+
+Now let's go back to our repository and implement the filter method
+
+UsersRepository.php
+
+```php
+
+    /**
+     * {@inheritDoc}
+     */
+    protected function filter() 
+    {
+        // filter by user group id
+        if ($userGroupId = $this->option('groupId')) {
+            $this->where($this->column('user_group_id', $userGroupId));
+        }
+
+        // filter by email
+        if ($email= $this->option('email')) {
+            $this->whereLike($this->column('email', $email));
+        }
+    }  
+```
+
+Now we filtered the records using user group id, if it was passed
+and/or with email if it was passed as an option.
+
+The [option()](#option) is used to get any key passed to the `list` method.
+
+> Please note the `whereLike` method is not in laravel query builder by default, but it is implemented in the [Macro Query builder](./macro-query#whereLike) in this package. 
+
+# Available Methods
 
 # Available Constants
 

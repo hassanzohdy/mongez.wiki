@@ -102,6 +102,8 @@ User permissions table
 
 A quick example for repository usage is something like this
 
+> I'm assuming that you're familiar with laravel relationships between models so the user model will `hasMany` of `permissions` and the permissions model will `belongsTo` the user for the entire example here. 
+
 Now let's create our `UsersRepository.php` class in `apps/Repositories/Users`.
 
 
@@ -248,7 +250,7 @@ UsersRepository.php
             $user->image = $request->image->store('images');
         }
 
-        if ($request->password){
+        if ($request->password) {
             $user->password = bcrypt($request->password);
         }
 

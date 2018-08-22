@@ -19,8 +19,6 @@
 
 # Installation
 
-
-
 Run the following Command in your cli.
 
 `composer require hassanzohdy/laravel-organizer`
@@ -113,7 +111,7 @@ See full documentation about helpers [here](./helpers).
 
 # Classes Aliasing
 
-So many of these classes we've used above could be aliased for easy writing and modification later.
+So many of the used classes could be aliased for easy writing and modification.
 
 So for example, If you're going to use the **Item** class many times, add it in the aliases list in `config/app.php` file under the `aliases` section. 
 

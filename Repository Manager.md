@@ -204,6 +204,33 @@ protected function beforeDeleting(User $user)
 # The `get` method
 This is the only `unimplemented` method in the [Repository Contract](./repository-contract) methods as it should return a full details about the user/model so it's up to you to implement it.
 
+So all what we need to add for the moment is only the method implementation.
+
+> Please note that the `get` method returns an [Item](./items), so we will create an empty user item in the `app/Items` directory that extens the **Item** class.
+
+```php
+
+namespace App\Repositories\Users;
+
+use App\Models\User\User;
+use Illuminate\Http\Request;
+use App\Items\User\User as UserItem;
+use HZ\Laravel\Organizer\App\Managers\RepositoryManager;
+use HZ\Laravel\Organizer\App\Contracts\RepositoryInterface;
+
+class UsersRepository extends RepositoryManager implements RepositoryInterface
+{
+    /**
+     * {@inheritDoc}
+     */ 
+    public function get(int $id): UserItem
+    {
+        $user = (static::MODEL)::find($id);
+
+        return new UserItem($user);
+    }
+```
+
 # The `has` method
 This method is implemented by the manager so you don't have to re-implement it for basic checking.
 
@@ -806,6 +833,7 @@ namespace App\Repositories\Users;
 use App\Models\User\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use App\Items\User\User as UserItem;
 use HZ\Laravel\Organizer\App\Managers\RepositoryManager;
 use HZ\Laravel\Organizer\App\Contracts\RepositoryInterface;
 
@@ -941,6 +969,16 @@ class UsersRepository extends RepositoryManager implements RepositoryInterface
             return $user;
         });
     } 
+
+    /**
+     * {@inheritDoc}
+     */ 
+    public function get(int $id): UserItem
+    {
+        $user = (static::MODEL)::find($id);
+
+        return new UserItem($user);
+    }
 }
 ```
 

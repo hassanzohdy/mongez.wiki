@@ -45,6 +45,8 @@ Laravel Project
 │       └─── --- macros here ---
 │   └─── Managers
 │       └─── --- Abstract classes here ---
+│   └─── Models
+│       └─── --- Models list here ---
 │   └─── Repositories
 │       └─── --- Repositories here ---
 │   └─── Traits

@@ -4,7 +4,7 @@ The `RepositoryManager` will make your repositories much easier to control and m
 
 Don't forget to read the [Repositories](./repositories) tutorial before continue.
 
-As every repository should `implement` the [RepositoryInterface](./repository-contact), our manager will do most of required methods for you and leave only one method [RepositoryInterface::get()](./repository-contact#get) for you to handle it by yourself.
+As every repository should `implement` the [RepositoryInterface](./repository-contract), our manager will do most of required methods for you and leave only one method [RepositoryInterface::get()](./repository-contract#get) for you to handle it by yourself.
 
 
 Now let's get started to see some real code in action.
@@ -420,7 +420,6 @@ $users = $usersRepository->list([
 
 Seems to be more harder each time you want to get the users with different columns selection.
 
-
 Now let's see how we're going to do it using the repository manager.
 
 First let's see how we will call our method:
@@ -613,6 +612,8 @@ Don't forget that you can call the query builder methods dynamically without cal
 
 > Remember that the `group` key is a reserved keyword in mysql, so we need to escape it by encapsulating it using the backtick `.   
 
+> This method is called inside the `list` method that is implemented in the repository manager so it will be automatically.
+
 ## Filtering records
 
 We need a method to implement our `wheres` conditions to filter our returned records, so we need to implement the `filter` method as its an abstract method in the repository manager.
@@ -665,7 +666,7 @@ and/or with email if it was passed as an option.
 
 The [option()](#option) is used to get any key passed to the `list` method.
 
-> Please note the `whereLike` method is not in laravel query builder by default, but it is implemented in the [Macro Query builder](./macro-query#whereLike). 
+> Please note the `whereLike` method is not in laravel query builder by default, but it is implemented in the [Macro Query builder](./macro-query#wherelike). 
 
 ## Ordering records
 Now lets see how to implement the `orderBy` method.
@@ -1123,7 +1124,6 @@ If you set a value to the `TABLE_ALIAS` constant, then it will be the value of t
 Because this class has `orderBy` method, so we can't call it dynamically as it will lead us to infinity loop of call stack.
 
 In this case, we need to set it directly to the `query` property.
-
 
 > Don't forget that there is a `select` method in the repository manager, so don't try to use `$this->select(...$columns)` to set columns, otherwise use the `Select` class as illustrated earlier.
 

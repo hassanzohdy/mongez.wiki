@@ -19,6 +19,8 @@
 
 # Installation
 
+
+
 Run the following Command in your cli.
 
 `composer require hassanzohdy/laravel-organizer`

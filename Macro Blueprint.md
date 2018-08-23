@@ -1,10 +1,10 @@
-# Blueprint Str
+# Macro Blueprint
 
 This macro is used on migrations and creating schema tables in general.
 
 This macro class extends the `Illuminate\Database\Schema\Blueprint` class.
 
-- [Blueprint Str](#blueprint-str)
+- [Macro Blueprint](#macro-blueprint)
 - [Adding the macro](#adding-the-macro)
 - [Available methods](#available-methods)
     - [Loggers](#loggers)

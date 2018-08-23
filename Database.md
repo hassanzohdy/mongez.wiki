@@ -5,6 +5,7 @@ There are some few features is added in this package to be build a better applic
 - [Database](#database)
 - [Query builder](#query-builder)
 - [Migrations](#migrations)
+- [Mysql key was too long error](#mysql-key-was-too-long-error)
 - [Models](#models)
 - [Example](#example)
 - [Customizing the *_by fields names](#customizing-the-_by-fields-names)
@@ -16,7 +17,34 @@ As the database query builder being `macroable`, we've add some useful macros in
 # Migrations
 Migrations is a powerful tool that enables you manipulate database schema without the need of using some GUI 3d parties applications like `phpMyAdmin`.
 
-In this package, we added a little helper in the [Database table builder](#macro-blueprint) the `loggers` section which will create some database fields for the table to be used for tracking actions for this table like who update/created/deleted the record.
+In this package, we added a little helper in the [Database table builder](./macro-blueprint) the `loggers` section which will create some database fields for the table to be used for tracking actions for this table like who update/created/deleted the record.
+
+# Mysql key was too long error
+When you create new schema table using `migrations` in laravel, you may face the following error:
+
+> SQLSTATE[42000]: Syntax error or access violation: 1071 Specified key was too long; max key length is 767 bytes (SQL: alter table users add unique users_email_unique(email))
+
+which occurs if you're using an older version of MYSQL than `v5.7.7`.
+
+So there is a fix for it by defining the **default string length** which will make you set the maximum allowed length for you.
+
+This has a simple fix which is implemented here.
+
+Go to `config/organizer.php` you will find in the beginning the following:
+
+```php
+    'database' => [
+        'mysql' => [
+            'defaultStringLength' => 191,
+        ],
+    ],
+```
+
+This will automatically fix it for you.
+
+> If you want to disable it, set the value of `defaultStringLength` to zero.
+
+Read more about it from [here](https://laravel-news.com/laravel-5-4-key-too-long-error).
 
 # Models
 

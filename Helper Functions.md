@@ -14,7 +14,7 @@ Best way to inject your `functions` files is to add it in your `composer.json` f
 
 > Don't forget to run `composer dump-autoload` after adding the helper functions.
 
-# Available function
+# Available functions
 - [user](#user)
 - [repo](#repo)
 - [pre](#pre)

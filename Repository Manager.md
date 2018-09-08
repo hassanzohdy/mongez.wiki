@@ -16,6 +16,8 @@ Now let's get started to see some real code in action.
 - [Creating users repository](#creating-users-repository)
 - [Managing the Create/Update methods](#managing-the-createupdate-methods)
     - [Example](#example)
+- [DATA Constant](#data-constant)
+    - [Example](#example-1)
 - [Deleting records](#deleting-records)
 - [The `get` method](#the-get-method)
 - [The `has` method](#the-has-method)
@@ -35,6 +37,10 @@ Now let's get started to see some real code in action.
 - [onUpdate](#onupdate)
 - [onSave](#onsave)
 - [updateModel](#updatemodel)
+- [findOrCreate](#findorcreate)
+    - [Example](#example-2)
+- [setModelData](#setmodeldata)
+    - [Example](#example-3)
 - [beforeDeleting](#beforedeleting)
 - [onDelete](#ondelete)
 - [option](#option)
@@ -44,10 +50,11 @@ Now let's get started to see some real code in action.
 - [column](#column)
 - [records](#records)
 - [Available Properties](#available-properties)
-    - [Example](#example-1)
+    - [Example](#example-4)
         - [The `$this->table` property](#the-this-table-property)
         - [The `$this->query` property](#the-this-query-property)
 - [Available Constants](#available-constants)
+- [Macroable](#macroable)
 
 
 # RepositoryTrait
@@ -181,6 +188,55 @@ As we're not going to do any special thing after creating or updating the model 
 ```
 
 We will remove any permissions in both transactions, the insert and the update as if we're inserting new user, then the database won't complain from the not found records to be deleted.
+
+# DATA Constant
+In version `1.2` a new constant is available which is `DATA`.
+
+In simple words what does this constant is you pass an array to it so it will automatically grab the data from the request based on the keys 
+
+## Example
+Let's take the same previous example, as there are three columns its values will be taken directly from the request object.
+
+```php
+<?php
+namespace App\Repositories\Users;
+
+use App\Models\User\User;
+use Illuminate\Http\Request;
+use HZ\Laravel\Organizer\App\Managers\RepositoryManager;
+use HZ\Laravel\Organizer\App\Contracts\RepositoryInterface;
+
+class UsersRepository extends RepositoryManager implements RepositoryInterface
+{
+    /**
+     * {@inheritDoc}
+     */
+    const MODEL = User::class;
+
+    /**
+     * {@inheritDoc}
+     */
+    const DATA = [
+        'first_name', 'last_name', 'email'
+    ];
+
+    /**
+     * {@inheritDoc}
+     */
+    protected function setData(User $user, Request $request)
+    {
+        if ($request->image) {
+            $user->image = $request->image->store('images');
+        }
+
+        if ($request->password) {
+            $user->password = bcrypt($request->password);
+        }
+    } 
+}
+```
+
+> Please note that this constant works only with simple direct fields.
 
 # Deleting records
 
@@ -1073,6 +1129,51 @@ Let's see some examples on how to use it.
     }
 ```
 
+# findOrCreate
+`findOrCreate(string $model, int $id): Model`
+
+Version: `1.2`
+
+Find or get empty model if the given id is not found in the model.
+
+## Example
+
+```php
+/**
+ * {@inheritDoc}
+ */ 
+protected function OnSave(User $model, Request $request)
+{
+    foreach ($request->permissions as $permission) {
+        $permissionModel = $this->findOrCreate(PermissionModel::class, $permission['id']);
+
+        $permissionModel->name = $permission['name'];
+    }
+}
+```
+
+
+# setModelData
+`setModelData(Model $model, array $data)): void`
+
+Version: `1.2`
+
+Set the given data to the model directly.
+
+## Example
+
+```php
+// setting data to a model with normal way is like this
+$userModel->first_name = $request->first_name;
+$userModel->last_name = $request->last_name;
+$userModel->email = $request->email;
+$userModel->birthdate = $request->birthdate;
+
+// with the setModelData method
+$this->setModelData($userModel, $request->only(['first_name', 'last_name', 'email', 'birthdate']));
+
+```
+
 # beforeDeleting
 `beforeDeleting(\Illuminate\Database\Eloquent\Model $model): void`
 
@@ -1174,3 +1275,11 @@ In this case, we need to set it directly to the `query` property.
 | TABLE           | `string` | list                 | Yes      | Set the main table name.                                                                                                                            |
 | TABLE_ALIAS     | `string` | list                 | No       | Set the table alias name to use it in the entire query instead of the table name, this is useful if you're going to join many tables in your query. |
 | USE_SOFT_DELETE | `bool`   | list                 | No       | Determine if repository will use soft deletes to check deleted records in the list method.                                                          |
+
+| DATA | `array`   | create/update/delete                 | No       | Get data from the request and added it directly to the model. New In `1.2`.                                                          |
+
+# Macroable
+
+Starting from version `1.2`, The repository manager now is `Macroable`.
+
+> Be aware that the repository manager is calling query build methods dynamically in the `list` method, so when you create a macro method be careful with your macro name as the manager will check first in the builder before accessing it to the `Macroable` trait.

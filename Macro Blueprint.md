@@ -33,11 +33,11 @@ Well, this is a good method to call if you want to trace every action happens in
 
 ```
 created_at timestamp
-created_by int INDEX
+created_by int 
 updated_at timestamp
-updated_by int INDEX
+updated_by int 
 deleted_at timestamp nullable INDEX
-deleted_by int INDEX
+deleted_by 
 ```
 
 ### Method Syntax
@@ -69,14 +69,14 @@ class CreateUsersTable extends Migration
             $table->string('email')->unique();
             $table->string('password');
 
-            // the loggers() method will add the following:
+            // the loggers() method will add the following columns:
             // created_at timestamp
             // created_by int
             // updated_at timestamp
             // updated_by int
             // deleted_at timestamp
             // deleted_by int
-            // and index for *_by and deleted_at
+            // and index for *deleted_at
             $table->loggers();
         });
     }

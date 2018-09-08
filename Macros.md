@@ -101,6 +101,7 @@ $numbers->unshift(0);
 ```
 
 # Available Macros
+- [Illuminate\Http\Request](./macro-request) 
 - [Illuminate\Support\Collection](./macro-collection) 
 - [Illuminate\Support\Str](./macro-str) 
 - [Illuminate\Support\Arr](./macro-arr) 

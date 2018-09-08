@@ -5,4 +5,5 @@ Traits are massively good for using set of methods in many classes to fullfil th
 Any traits should be placed in the `app/Traits` directory 
 
 # Available traits
-- [RepositoryTrait](./traits/repositories)
+- [ModelTrait](./model-trait.md)
+- [RepositoryTrait](./repository-trait.md)

@@ -1275,7 +1275,6 @@ In this case, we need to set it directly to the `query` property.
 | TABLE           | `string` | list                 | Yes      | Set the main table name.                                                                                                                            |
 | TABLE_ALIAS     | `string` | list                 | No       | Set the table alias name to use it in the entire query instead of the table name, this is useful if you're going to join many tables in your query. |
 | USE_SOFT_DELETE | `bool`   | list                 | No       | Determine if repository will use soft deletes to check deleted records in the list method.                                                          |
-
 | DATA | `array`   | create/update/delete                 | No       | Get data from the request and added it directly to the model. New In `1.2`.                                                          |
 
 # Macroable

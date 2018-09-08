@@ -193,7 +193,7 @@ We will remove any permissions in both transactions, the insert and the update a
 version `1.2`.
 A new constant is available `DATA`.
 
-In simple words what does this constant do is you pass an array to it so it will automatically grab the data from the request based on the keys and set it to the model.
+In simple words what does this constant do is you pass an array to it so it will automatically grab the data from the request based on the keys and set it to the model.    
 
 ## Example
 Let's take the same previous example, as there are three columns its values will be taken directly from the request object.

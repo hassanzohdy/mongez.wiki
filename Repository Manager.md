@@ -190,9 +190,10 @@ As we're not going to do any special thing after creating or updating the model 
 We will remove any permissions in both transactions, the insert and the update as if we're inserting new user, then the database won't complain from the not found records to be deleted.
 
 # DATA Constant
-In version `1.2` a new constant is available which is `DATA`.
+version `1.2`.
+A new constant is available `DATA`.
 
-In simple words what does this constant is you pass an array to it so it will automatically grab the data from the request based on the keys 
+In simple words what does this constant do is you pass an array to it so it will automatically grab the data from the request based on the keys and set it to the model.
 
 ## Example
 Let's take the same previous example, as there are three columns its values will be taken directly from the request object.

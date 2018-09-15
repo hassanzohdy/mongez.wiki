@@ -70,7 +70,7 @@ See full documentation about macros [here](./macros).
 
 # Managers
 
-Managers are `abstract classes` that will be used for `inheritance` only.
+Managers are mostly `abstract classes` that will be used for `inheritance`.
 
 See full documentation about mangers [here](./managers).
 

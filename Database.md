@@ -95,3 +95,5 @@ public function store(Request $request)
 ```
 
 Once you called the `save` method, the created_at/by and updated_at/by will automatically be filled by the current user id using the [user()](./helpers#user) to get the current user id and for the timestamp it will be the default behavior of the laravel model.  
+
+For more information, please check [ModelTrait](./model-trait) and [ModelManager](./model-manager).

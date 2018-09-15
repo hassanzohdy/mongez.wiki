@@ -40,7 +40,7 @@ deleted_by
 ```
 
 ### Method Syntax
-`$table->(string $createdBy = 'created_by', string $updatedBy = 'updated_by', string $deletedBy = 'deleted_by'): void`
+`$table->loggers(string $createdBy = 'created_by', string $updatedBy = 'updated_by', string $deletedBy = 'deleted_by'): void`
 
 ### Example
 
@@ -93,4 +93,4 @@ class CreateUsersTable extends Migration
 
 ```
 
-Of course you can change the _by columns based on your needs so you can change the default passed arguments to the method.
+Of course you can change the *_by columns based on your needs so you can change the default passed arguments to the method.

@@ -128,7 +128,7 @@ Here is a full list of my preferred aliases list.
         'Request' => Illuminate\Http\Request::class,
         'Collection' => Illuminate\Support\Collection::class,
         'Item' => HZ\Laravel\Organizer\App\Managers\Item::class,
-        'Model' => HZ\Laravel\Organizer\App\Managers\\Model::class,
+        'Model' => HZ\Laravel\Organizer\App\Managers\Model::class,
         'RepositoryManager' => HZ\Laravel\Organizer\App\Managers\RepositoryManager::class,
         'RepositoryTrait' => HZ\Laravel\Organizer\App\Traits\RepositoryTrait::class,
     ],

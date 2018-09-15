@@ -5,7 +5,7 @@ This trait is mainly used to add the `loggers` based on current writing operatio
 Just add this trait to any model you want to have the `*_by` loggers automatically handled. 
 
 # Model Manager
-This trait is used in the [Model Manager](./Model-Manager.md) so you can easily extend the manager instead of the base `Eloquent` model. 
+This trait is used in the [Model Manager](./Model-Manager) so you can easily extend the manager instead of the base `Eloquent` model. 
 
 # Example
 In your `app/User.php`, include the trait in the beginning of it.
@@ -47,4 +47,4 @@ class User extends Authenticatable
 }
 ```
 
-Now any time a user is created|updated|deleted the value of the `created_by|updated_by|deleted_by` will automatically filled with the current user id using the [user()](./Helper-Functions.md#user) function.
+Now any time a user is created|updated|deleted the value of the `created_by|updated_by|deleted_by` will automatically filled with the current user id using the [user()](./Helper-Functions#user) function.

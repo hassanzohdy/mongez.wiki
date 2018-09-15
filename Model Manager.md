@@ -4,7 +4,7 @@ The `ModelManager` basically extends the `Eloquent` model which makes won't make
 
 # Fillable fields
 
-As [Repositories] in this package is responsible for handling insertions and updates, this `Model` class will disable the `filled` attributes automatically so you won't need to set your `$filled` attributes. However, you can override this behavior by setting the value of `protected $guarded` in your model to whatever values you want.
+As [Repositories](./repositories) in this package is responsible for handling insertions and updates, this `Model` class will disable the `filled` attributes automatically so you won't need to set your `$filled` attributes. However, you can override this behavior by setting the value of `protected $guarded` in your model to whatever values you want.
 
 What actually happens here is the `$guarded` property is set to be empty so there are no guarded fields.
 
@@ -14,8 +14,6 @@ What actually happens here is the `$guarded` property is set to be empty so ther
 
 The [ModelTrait](./model-trait) is injected here so any model that extends this model will automatically have the advantage of filling the `*_by` loggers automatically.
 
-
-Now you can extend the model manager to do the loggers thing for you.
 
 `User.php`
 ```php

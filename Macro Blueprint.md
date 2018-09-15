@@ -30,7 +30,6 @@ To enable/disable it go to `app/organizer.php` and add or remove the macro in th
 ## Loggers
 Well, this is a good method to call if you want to trace every action happens in the table by the user as it adds the following columns:
 
-
 ```
 created_at timestamp
 created_by int 
@@ -41,7 +40,7 @@ deleted_by
 ```
 
 ### Method Syntax
-`$table->loggers(): void`
+`$table->(string $createdBy = 'created_by', string $updatedBy = 'updated_by', string $deletedBy = 'deleted_by'): void`
 
 ### Example
 
@@ -93,3 +92,5 @@ class CreateUsersTable extends Migration
 }
 
 ```
+
+Of course you can change the _by columns based on your needs so you can change the default passed arguments to the method.

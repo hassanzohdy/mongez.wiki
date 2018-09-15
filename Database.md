@@ -60,7 +60,6 @@ So now any model will extend our model it will automatically add the id of the u
 
 # Example
 
-
 `MyModel.php`
 
 ```php

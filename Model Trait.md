@@ -4,6 +4,8 @@ This trait is mainly used to add the `loggers` based on current writing operatio
 # Usage
 Just add this trait to any model you want to have the `*_by` loggers automatically handled. 
 
+> Please note that all models here use `softDeletes` for deleting records as loggers work only with `softDeletes`.
+
 # Example
 In your `app/User.php`, include the trait in the beginning of it.
 

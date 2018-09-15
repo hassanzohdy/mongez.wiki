@@ -52,7 +52,7 @@ Now let's call it from some controller.
 
 MyController.php
 
-
+```php
 /**
  * {@inheritDoc}
  */ 
@@ -65,7 +65,7 @@ public function store(Request $request)
 
     $myModel->save();
 }
-
+```
 # Customizing the *_by fields names
 
 If you're using a different name for any of the *_by family, feel free to modify it based on your needs.

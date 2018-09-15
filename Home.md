@@ -8,7 +8,6 @@
 - [Macros](#macros)
 - [Managers](#managers)
 - [Traits](#traits)
-- [Items](#items)
 - [Repositories](#repositories)
 - [Database](#database)
 - [Helpers](#helpers)
@@ -80,13 +79,6 @@ See full documentation about mangers [here](./managers).
 Traits are massively good for using set of methods in many classes to fullfil the drop of the php single class inheritance.
 
 See full documentation about mangers [here](./traits).
-
-# Items
-Every item is just a `Fluent` class that is used to dynamically set/get data in the class.
-
-The main purpose for items here is to manage what type of data that you want to send in `json` responses as you may not want to send all fetch columns from the table or even modify some values.
-
-See full documentation about items [here](./items).
 
 # Repositories
 

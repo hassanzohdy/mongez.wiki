@@ -8,7 +8,6 @@ There are some few features is added in this package to be build a better applic
 - [Mysql key was too long error](#mysql-key-was-too-long-error)
 - [Models](#models)
 - [Example](#example)
-- [Customizing the *_by fields names](#customizing-the-_by-fields-names)
 
 # Query builder
 
@@ -47,6 +46,8 @@ This will automatically fix it for you.
 Read more about it from [here](https://laravel-news.com/laravel-5-4-key-too-long-error).
 
 # Models
+
+> All models should be stored in `app/Models` directory.
 
 Once you've created the table based on the [Blueprint loggers structure](#macro-blueprint), you can now `extend` the provided model in this package to automatically log any action for every record. 
 
@@ -95,46 +96,3 @@ public function store(Request $request)
 ```
 
 Once you called the `save` method, the created_at/by and updated_at/by will automatically be filled by the current user id using the [user()](./helpers#user) to get the current user id and for the timestamp it will be the default behavior of the laravel model.  
-
-# Customizing the *_by fields names
-
-If you're using a different name for any of the *_by family, feel free to modify it based on your needs.
-
-
-
-`MyModel.php`
-
-```php
-
-namespace App\Models;
-
-use HZ\Laravel\Organizer\App\Managers\Model;
-
-class MyModel extends Model
-{
-    //
-    /**
-     * Created By column
-     * Set it to false if this column doesn't exist in the table
-     *
-     * @var string|bool
-     */
-    const CREATED_BY = 'created_by';
-
-    /**
-     * Updated By column
-     * Set it to false if this column doesn't exist in the table
-     *
-     * @var string|bool
-     */
-    const UPDATED_BY = 'updated_by';
-
-    /**
-     * Deleted By column
-     * Set it to false if this column doesn't exist in the table
-     *
-     * @var string|bool
-     */
-    const DELETED_BY = 'deleted_by';
-}
-```

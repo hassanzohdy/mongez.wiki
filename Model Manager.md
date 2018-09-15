@@ -12,4 +12,4 @@ What actually happens here is the `$guarded` property is set to be empty so ther
 
 # Model Trait
 
-The [ModelTrait](./model-trait.md) is injected here so any model that extends this model will automatically have the advantage of filling the `*_by` loggers automatically.
+The [ModelTrait](./model-trait) is injected here so any model that extends this model will automatically have the advantage of filling the `*_by` loggers automatically.

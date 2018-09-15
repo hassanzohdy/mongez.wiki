@@ -13,3 +13,14 @@ What actually happens here is the `$guarded` property is set to be empty so ther
 # Model Trait
 
 The [ModelTrait](./model-trait) is injected here so any model that extends this model will automatically have the advantage of filling the `*_by` loggers automatically.
+
+# Model Aliasing
+If yuo're going to use this model many times, i recommend you to set an alias for it in `config/app.php` in the aliases section for ease of use and future debugging purposes.
+
+`config/app.php`
+
+```php
+    'aliases' => [
+        'Model' => HZ\Laravel\Organizer\App\Managers\Model::class,
+    ],
+```

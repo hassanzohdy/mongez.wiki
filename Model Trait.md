@@ -46,6 +46,25 @@ class User extends Authenticatable
 
 Now any time a user is created|updated|deleted the value of the `created_by|updated_by|deleted_by` will automatically filled with the current user id using the [user()](./Helper-Functions#user) function.
 
+# Example
+
+Now let's call it from some controller.
+
+MyController.php
+
+
+/**
+ * {@inheritDoc}
+ */ 
+public function store(Request $request) 
+{
+    $myModel = new MyModel;
+
+    $myModel->name = 'Hasan';
+    $myModel->email = 'hassanzohdy@gmail.com';
+
+    $myModel->save();
+}
 
 # Customizing the *_by fields names
 

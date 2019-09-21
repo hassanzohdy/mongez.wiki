@@ -1,6 +1,6 @@
 # RepositoryInterface Contract
 
-Interface path: `HZ\Laravel\Organizer\App\Contracts\RepositoryInterface`
+Interface path: `HZ\Illuminate\Mongez\Contracts\RepositoryInterface`
 
 Any repository in `app/Repositories` should implement this interface.
 

@@ -21,7 +21,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Foundation\Bus\DispatchesJobs;
 use Illuminate\Routing\Controller as BaseController;
-use HZ\Laravel\Organizer\App\Traits\RepositoryTrait;
+use HZ\Illuminate\Mongez\Traits\RepositoryTrait;
 use Illuminate\Foundation\Validation\ValidatesRequests;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
@@ -31,7 +31,7 @@ class Controller extends BaseController
 }
 ```
 
-Now in any of your controllers, just call the repository base on its name in the `config/organizer.php` in the macros section.
+Now in any of your controllers, just call the repository base on its name in the `config/mongez.php` in the macros section.
 
 `MyController.php`
 
@@ -63,7 +63,7 @@ If you're going to use the repository trait in many places, just add an alias to
 ```php
 
     'aliases' => [
-        'RepositoryTrait' => HZ\Laravel\Organizer\App\Traits\RepositoryTrait::class,
+        'RepositoryTrait' => HZ\Illuminate\Mongez\Traits\RepositoryTrait::class,
 ```
 
 Now you can use it directly like this:

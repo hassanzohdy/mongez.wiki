@@ -29,7 +29,7 @@ So there is a fix for it by defining the **default string length** which will ma
 
 This has a simple fix which is implemented here.
 
-Go to `config/organizer.php` you will find in the beginning the following:
+Go to `config/mongez.php` you will find in the beginning the following:
 
 ```php
     'database' => [
@@ -47,11 +47,11 @@ Read more about it from [here](https://laravel-news.com/laravel-5-4-key-too-long
 
 # Models
 
-> All models should be stored in `app/Models` directory.
+Models are part of [Modules](./modules), they basically manage the database tables.
 
 Once you've created the table based on the [Blueprint loggers structure](#macro-blueprint), you can now `extend` the provided model in this package to automatically log any action for every record. 
 
-All you've to do is just to extend `HZ\Laravel\Organizer\App\Managers\Model` class instead of `Illuminate\Database\Eloquent\Model` as the model will automatically extend the base model.
+All you've to do is just to extend `HZ\Illuminate\Mongez\Managers\Database\MYSQL\Model` class instead of `Illuminate\Database\Eloquent\Model` as the model will automatically extend the base model.
 
 > Please note that all models here use softDeletes for deleting records.
 
@@ -66,7 +66,7 @@ So now any model will extend our model it will automatically add the id of the u
 
 namespace App\Models;
 
-use HZ\Laravel\Organizer\App\Managers\Model;
+use HZ\Illuminate\Mongez\Managers\Database\MYSQL\Model;
 
 class MyModel extends Model
 {
@@ -95,5 +95,23 @@ public function store(Request $request)
 ```
 
 Once you called the `save` method, the created_at/by and updated_at/by will automatically be filled by the current user id using the [user()](./helper-functions#user) to get the current user id and for the timestamp it will be the default behavior of the laravel model.  
+
+> You can override the user id by overriding the `byUser` in the model 
+
+```php
+class User extends Model
+{
+    
+    /**
+     * Get user by id that will be used with created by, updated by and deleted by
+     * 
+     * @return int
+     */
+    protected function byUser()
+    {
+        return user()->id ?? 0;
+    } 
+}
+```
 
 For more information, please check [ModelTrait](./model-trait) and [ModelManager](./model-manager).

@@ -7,20 +7,21 @@ This macro class extends the `Illuminate\Database\Schema\Blueprint` class.
 - [Macro Blueprint](#macro-blueprint)
 - [Adding the macro](#adding-the-macro)
 - [Available methods](#available-methods)
-    - [Loggers](#loggers)
-        - [Method Syntax](#method-syntax)
-        - [Example](#example)
+  - [Loggers](#loggers)
+    - [Method Syntax](#method-syntax)
+    - [Example](#example)
 
 
 # Adding the macro
 By default, the macro is enabled once you installed the package successfully.
 
-To enable/disable it go to `app/organizer.php` and add or remove the macro in the `macros` section.
+To enable/disable it go to `app/mongez.php` and add or remove the macro in the `macros` section.
 
 ```php
 
     'macros' => [
-        Illuminate\Database\Schema\Blueprint::class => HZ\Laravel\Organizer\App\Macros\Illuminate\Database\Schema\Blueprint::class,
+        Illuminate\Database\Schema\Blueprint::class => 
+        HZ\Illuminate\Mongez\Macros\Database\Schema\Blueprint::class,
     ],
 ```
 

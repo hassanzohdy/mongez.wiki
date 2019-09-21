@@ -5,28 +5,28 @@ This macro class extends the `Illuminate\Database\Query\Builder` class and the m
 - [Macro Query Builder](#macro-query-builder)
 - [Adding the macro](#adding-the-macro)
 - [Available methods](#available-methods)
-    - [whereLike](#wherelike)
-        - [Method Syntax](#method-syntax)
-        - [Example](#example)
-    - [nextId](#nextid)
-        - [Method Syntax](#method-syntax-1)
-        - [Example](#example-1)
+  - [whereLike](#wherelike)
+    - [Method Syntax](#method-syntax)
+    - [Example](#example)
+  - [getNextId](#getnextid)
+    - [Method Syntax](#method-syntax-1)
+    - [Example](#example-1)
 
 
 # Adding the macro
 By default, the macro is enabled once you installed the package successfully.
 
-To enable/disable it go to `app/organizer.php` and add or remove the macro in the `macros` section.
+To enable/disable it go to `app/mongez.php` and add or remove the macro in the `macros` section.
 
 ```php
     'macros' => [
-        Illuminate\Database\Query\Builder::class => HZ\Laravel\Organizer\App\Macros\Database\Query\Builder::class,
+        Illuminate\Database\Query\Builder::class => HZ\Illuminate\Mongez\Macros\Database\Query\Builder::class,
     ],
 ```
 
 # Available methods
 - [whereLike()](#whereLike)
-- [nextId()](#next-id)
+- [getNextId()](#getNextId)
 
 
 ## whereLike 
@@ -51,24 +51,24 @@ $users = User::whereLike('email', $request->email)->get();
 
 ```
 
-## nextId
+## getNextId
 Sometimes you want to get the last id of the table before inserting new record to the table.
 
 So in a simple way, you can do it using the query builder.
 
 ### Method Syntax
-`nextId(): int`
+`getNextId(): int`
 
 ### Example
 
 ```php
 
-$nextId = DB::table('users')->nextId();
+$nextId = DB::table('users')->getNextId();
 
 ```
 
 Or using `Model` to get the next id of it.
 
 ```php
-$nextId = User::nextId();
+$nextId = User::getNextId();
 ```

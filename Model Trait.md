@@ -20,29 +20,11 @@ use Illuminate\Auth\MustVerifyEmail;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Contracts\Auth\MustVerifyEmail as MustVerifyEmailContract;
-use HZ\Laravel\Organizer\App\Traits\ModelTrait;
+use HZ\Illuminate\Mongez\Traits\ModelTrait;
 
 class User extends Authenticatable
 {
     use Notifiable, ModelTrait;
-
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array
-     */
-    protected $fillable = [
-        'name', 'email', 'password',
-    ];
-
-    /**
-     * The attributes that should be hidden for arrays.
-     *
-     * @var array
-     */
-    protected $hidden = [
-        'password', 'remember_token',
-    ];
 }
 ```
 
@@ -82,7 +64,7 @@ use Illuminate\Auth\MustVerifyEmail;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Contracts\Auth\MustVerifyEmail as MustVerifyEmailContract;
-use HZ\Laravel\Organizer\App\Traits\ModelTrait;
+use HZ\Illuminate\Mongez\Traits\ModelTrait;
 
 class User extends Authenticatable
 {
@@ -92,44 +74,37 @@ class User extends Authenticatable
      * Created By column
      * Set it to false if this column doesn't exist in the table
      *
-     * @var string|bool
+     * @const string|bool
      */
-    protected $createdBy = 'created_by';
+    const CREATED_BY = 'created_by';
 
     /**
      * Updated By column
      * Set it to false if this column doesn't exist in the table
      *
-     * @var string|bool
+     * @const string|bool
      */
-    protected $updatedBy = 'updated_by';
+    const UPDATED_BY = 'updated_by';
 
     /**
      * Deleted By column
      * Set it to false if this column doesn't exist in the table
      *
-     * @var string|bool
+     * @const string|bool
      */
-    protected $deletedBy = 'deleted_by';
-
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array
-     */
-    protected $fillable = [
-        'name', 'email', 'password',
-    ];
-
-    /**
-     * The attributes that should be hidden for arrays.
-     *
-     * @var array
-     */
-    protected $hidden = [
-        'password', 'remember_token',
-    ];
+    const DELETED_BY = 'deleted_by';
 }
+```
+
+
+# Model table name
+
+Sometimes you want to get the **Model** table name.
+
+Now you can achieve this by calling the static method `getTableName` directly from the model
+
+```php
+echo User::getTableName(); // users
 ```
 
 # Model Manager

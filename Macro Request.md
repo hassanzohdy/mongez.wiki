@@ -22,12 +22,12 @@ This macro class extends the `Illuminate\Http\Request` class.
 # Adding the macro
 By default, the macro is enabled once you installed the package successfully.
 
-To enable/disable it go to `app/organizer.php` and add or remove the macro in the `macros` section.
+To enable/disable it go to `app/mongez.php` and add or remove the macro in the `macros` section.
 
 ```php
 
     'macros' => [
-        Illuminate\Http\Request::class => HZ\Laravel\Organizer\App\Macros\Http\Request::class,
+        Illuminate\Http\Request::class => HZ\Illuminate\Mongez\Macros\Http\Request::class,
     ],
 ```
 

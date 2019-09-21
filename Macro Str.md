@@ -13,12 +13,12 @@ This macro class extends the `Illuminate\Support\Str` class.
 # Adding the macro
 By default, the macro is enabled once you installed the package successfully.
 
-To enable/disable it go to `app/organizer.php` and add or remove the macro in the `macros` section.
+To enable/disable it go to `app/mongez.php` and add or remove the macro in the `macros` section.
 
 ```php
 
     'macros' => [
-        Illuminate\Support\Str::class => HZ\Laravel\Organizer\App\Macros\Support\Str::class,
+        Illuminate\Support\Str::class => HZ\Illuminate\Mongez\Macros\Support\Str::class,
     ],
 ```
 

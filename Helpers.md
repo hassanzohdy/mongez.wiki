@@ -2,12 +2,11 @@
 
 Helpers are groups of `classes` and helper `functions`.
 
-Mainly, helpers are used to do some functions for other classes.
+Mainly, helpers are used to do some functions for other classes/functions.
 
 - [Helpers](#helpers)
 - [Helper classes](#helper-classes)
 - [Helper Functions](#helper-functions)
-
 
 # Helper classes
 

@@ -8,12 +8,12 @@ The repository design pattern is a powerful strategy to map your data models and
 - [Creating new repository](#creating-new-repository)
 - [Repository methods](#repository-methods)
 - [Creating database tables](#creating-database-tables)
-    - [Create Method](#create-method)
-    - [Update Method](#update-method)
-    - [Has method](#has-method)
-    - [Delete method](#delete-method)
-    - [List method](#list-method)
-    - [Get method](#get-method)
+  - [Create Method](#create-method)
+  - [Update Method](#update-method)
+  - [Has method](#has-method)
+  - [Delete method](#delete-method)
+  - [List method](#list-method)
+  - [Get method](#get-method)
 - [Repository Manager](#repository-manager)
 
 # What are repositories
@@ -28,13 +28,13 @@ Every repository **MUST** implement the [Repository Interface](./repository-cont
 
 Now let's see how to create new repository and register it.
 
-First create new file in `app/Repositories/Users/UsersRepository.php`.
+First create new file in `app/Modules/Users/Repositories/UsersRepository.php`.
 
 ```php
 <?php 
 namespace App\Repositories\Users;
 
-use HZ\Laravel\Organizer\App\Contracts\RepositoryInterface;
+use HZ\Illuminate\Mongez\Contracts\RepositoryInterface;
 
 class UsersRepository implements RepositoryInterface
 {
@@ -43,7 +43,7 @@ class UsersRepository implements RepositoryInterface
 
 > I alway prefer grouping files/classes in one directory, so if we've for example users and users groups, then it should be saved in `Users` directory for example.
 
-Now go to `config/organizer.php` and in the `repositories` section add your **repository alias** as key and the repository class path as its value.
+Now go to `config/mongez.php` and in the `repositories` section add your **repository alias** as key and the repository class path as its value.
 
 ```php
 
@@ -119,7 +119,7 @@ namespace App\Repositories\Users;
 use App\Models\User\User;
 use App\Models\User\Permission;
 use Illuminate\Database\Eloquent\Model;
-use HZ\Laravel\Organizer\App\Contracts\RepositoryInterface;
+use HZ\Illuminate\Mongez\Contracts\RepositoryInterface;
 
 class UsersRepository implements RepositoryInterface
 {
@@ -163,7 +163,7 @@ namespace App\Repositories\Users;
 
 use App\Models\User\User;
 use App\Models\User\Permission;
-use HZ\Laravel\Organizer\App\Contracts\RepositoryInterface;
+use HZ\Illuminate\Mongez\Contracts\RepositoryInterface;
 
 class UsersRepository implements RepositoryInterface
 {
@@ -430,7 +430,7 @@ use App\Models\User\User;
 use Illuminate\Support\Arr;
 use App\Models\User\Permission;
 use Illuminate\Support\Collection;
-use HZ\Laravel\Organizer\App\Contracts\RepositoryInterface;
+use HZ\Illuminate\Mongez\Contracts\RepositoryInterface;
 
 class UsersRepository implements RepositoryInterface
 {
@@ -562,7 +562,7 @@ use Illuminate\Support\Arr;
 use App\Models\User\Permission;
 use Illuminate\Support\Collection;
 use App\Items\User\User as UserItem;
-use HZ\Laravel\Organizer\App\Contracts\RepositoryInterface;
+use HZ\Illuminate\Mongez\Contracts\RepositoryInterface;
 
 class UsersRepository implements RepositoryInterface
 {
@@ -590,7 +590,7 @@ SO let's head to our User Item class in `app/Items/User/User.php`
 ```php
 namespace App\Items\User;
 
-use HZ\Laravel\Organizer\App\Managers\Item;
+use HZ\Illuminate\Mongez\Managers\Item;
 
 class User extends Item 
 {

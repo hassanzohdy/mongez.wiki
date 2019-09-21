@@ -19,12 +19,12 @@ This macro class extends the `Illuminate\Support\Collection` class.
 # Adding the macro
 By default, the macro is enabled once you installed the package successfully.
 
-To enable/disable it go to `app/organizer.php` and add or remove the macro in the `macros` section.
+To enable/disable it go to `app/mongez.php` and add or remove the macro in the `macros` section.
 
 ```php
 
     'macros' => [
-        Illuminate\Support\Collection::class => HZ\Laravel\Organizer\App\Macros\Support\Collection::class,
+        Illuminate\Support\Collection::class => HZ\Illuminate\Mongez\Macros\Support\Collection::class,
     ],
 ```
 

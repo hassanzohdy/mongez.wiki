@@ -1,17 +1,19 @@
-# Laravel Organizer Documentation
+# Mongez Documentation
 
-- [Laravel Organizer Documentation](#laravel-organizer-documentation)
+- [Mongez Documentation](#mongez-documentation)
 - [Requirements](#requirements)
 - [Installation](#installation)
-- [Getting started](#getting-started)
-- [Contracts](#contracts)
+- [Why Mongez](#why-mongez)
+- [Configurations](#configurations)
+- [Packages to install with](#packages-to-install-with)
+- [Modules](#modules)
+- [Repositories](#repositories)
+- [Database](#database)
 - [Macros](#macros)
 - [Managers](#managers)
 - [Traits](#traits)
-- [Repositories](#repositories)
-- [Database](#database)
 - [Helpers](#helpers)
-- [Classes Aliasing](#classes-aliasing)
+- [Events](#events)
 
 # Requirements
 - Laravel `>=5.6` 
@@ -20,65 +22,43 @@
 
 Run the following Command in your cli.
 
-`composer require hassanzohdy/laravel-organizer`
+`composer require hassanzohdy/mongez`
 
-Once its done run the following command
+# Why Mongez
 
-`php vendor/hassanzohdy/laravel-organizer/organize`
+This package massively relies on only APIs backend as it doesn't support any kind of `views`
 
-# Getting started
-Once the package is fully installed successfully, you will find the following files/directories in your application.
+The package provides the following features to your project:
 
-```
-Laravel Project
-└─── app
-│   └─── Contracts
-│       └─── --- Interfaces here ---
-│   └─── Exceptions
-│       └─── --- exceptions here ---
-│   └─── Helpers
-│   |   └─── --- Helpers Classes And functions  ---
-│   └─── Items
-│       └─── --- items ---  
-│   └─── Macros
-│       └─── --- macros here ---
-│   └─── Managers
-│       └─── --- Abstract classes here ---
-│   └─── Models
-│       └─── --- Models list here ---
-│   └─── Repositories
-│       └─── --- Repositories here ---
-│   └─── Traits
-│       └─── --- Traits here ---
-└─── config
-|   └─── organizer.php 
-```
+- Everything is modulus, we encapsulate every module together.
+- This will increase up the productivity of your development.
+- It supports `MYSQL` and `MongoDB` databases.
+- You don't care much about creating the `CRUD` system, we do this for you.
+- `Repositories`, `Contracts` **Interfaces**, `Exceptions`, `Models` and `Resources` are there for each module to be used!
+- [Macros](./macros) are now very easy to be created.     
+- Many many helper functions and classes to inherit from are there.
+- Less code are here, you'll probably treat the application as a configuration more than a code.
 
-# Contracts
+# Configurations
 
-Contracts are list of `interfaces` that will be used to store all of your interfaces in that directory so you can easily access all interfaces from one directory. 
+Once its done run the following command to create the `config/mongez.php` file.
 
-See full documentation about contracts [here](./contracts).   
+`php artisan vendor:publish --provider="HZ\Illuminate\Mongez\Providers\MongezServiceProvider"`
 
-# Macros
+> Each part of the package has its own configurations, so you'll find the corresponding documentation based on its location of the wiki pages.
 
-Macros are used to extend `append` methods to existing classes on the runtime without modifying the original class.
+See [Rest of configurations](./configurations) for more details.
 
-All macros should be placed in `app/Macros` directory.
+# Packages to install with
 
-See full documentation about macros [here](./macros).
+As mentioned earlier, this package mostly for APIs backends, so you would need to take care of `cors`, luckily [there is a laravel package for this matter](https://github.com/barryvdh/laravel-cors).
 
-# Managers
 
-Managers are mostly `abstract classes` that will be used for `inheritance`.
+If you're going to use mongodb then don't forget to install the [`Laravel mongodb driver handler`](https://github.com/jenssegers/laravel-mongodb).
+ 
+# Modules
 
-See full documentation about mangers [here](./managers).
-
-# Traits
-
-Traits are massively good for using set of methods in many classes to fullfil the drop of the php single class inheritance.
-
-See full documentation about mangers [here](./traits).
+The package is a [`module`](./modules) based thus each module should be separated entirely in its own directory.
 
 # Repositories
 
@@ -94,6 +74,26 @@ We're not doing much about database but some helpers will be good enough for oth
 
 See full documentation about database [here](./database).
 
+# Macros
+
+Macros are used to extend `append` methods to existing classes on the runtime without modifying the original class.
+
+All macros should be placed in `app/Macros` directory.
+
+See full documentation about macros [here](./macros).
+
+# Managers
+
+Managers are mostly `abstract classes` that will be used for `inheritance`.
+
+See full documentation about managers [here](./managers).
+
+# Traits
+
+Traits are massively good for using set of methods in many classes to fullfil the drop of the php single class inheritance.
+
+See full documentation about traits [here](./traits).
+
 # Helpers
 
 Helpers are groups of `classes` and helper `functions`.
@@ -102,34 +102,6 @@ Mainly, helpers are used to do some functions for other classes.
     
 See full documentation about helpers [here](./helpers).
 
+# Events
 
-# Classes Aliasing
-
-So many of the used classes could be aliased for easy writing and modification.
-
-So for example, If you're going to use the **Item** class many times, add it in the aliases list in `config/app.php` file under the `aliases` section. 
-
-```php
-
-'aliases' => [
-    'Item' => HZ\Laravel\Organizer\App\Managers\Item::class,
-],
-```
-
-Then change the use `HZ\Laravel\Organizer\App\Managers\Item` to `Item` directly.
-
-Here is a full list of my preferred aliases list.
-
-`config/app.php`
-```php
-    'aliases' => [
-        'Arr' => Illuminate\Support\Arr::class,
-        'Str' => Illuminate\Support\Str::class,
-        'Request' => Illuminate\Http\Request::class,
-        'Collection' => Illuminate\Support\Collection::class,
-        'Item' => HZ\Laravel\Organizer\App\Managers\Item::class,
-        'Model' => HZ\Laravel\Organizer\App\Managers\Model::class,
-        'RepositoryManager' => HZ\Laravel\Organizer\App\Managers\RepositoryManager::class,
-        'RepositoryTrait' => HZ\Laravel\Organizer\App\Traits\RepositoryTrait::class,
-    ],
-```
+Laravel provides a great [Event system](https://laravel.com/docs/master/events) but [Mongez events](./events) provides a `simpler one`.

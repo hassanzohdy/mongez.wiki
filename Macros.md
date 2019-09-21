@@ -4,6 +4,7 @@ Macros are used to extend `append` methods to existing classes on the runtime wi
 
 All macros should be placed in `app/Macros` directory.
 
+> Read more about [Macros](https://www.larashout.com/laravel-macros-extending-laravels-core-classes) to see how helpful it is.
 
 - [Macros](#macros)
 - [Creating new macro](#creating-new-macro)
@@ -81,7 +82,7 @@ The `items` property is the property that holds all of our collection.
 
 Now we're done here now let's register our macro.
 
-Go to `config/organizer.php` and in the `macors` section add your macro as the key will be the original class and the value will be your `mixin` class as follows:
+Go to `config/mongez.php` and in the `macors` section add your macro as the key will be the original class and the value will be your `mixin` class as follows:
 
 ```php
 'macros' => [

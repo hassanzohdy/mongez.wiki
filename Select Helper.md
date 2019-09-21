@@ -2,19 +2,19 @@
 
 This class is mainly used in the [RepositoryManager](./repository-manager) to handle the select option.
 
-Class path: `HZ\Laravel\Organizer\App\Helpers\Repository\Select`
+Class path: `HZ\Illuminate\Mongez\Helpers\Repository\Select`
 
 - [Select Helper](#select-helper)
 - [Example](#example)
 - [Class Methods](#class-methods)
-    - [Constructor](#constructor)
-    - [add](#add)
-    - [remove](#remove)
-    - [replace](#replace)
-    - [has](#has)
-    - [list](#list)
-    - [isEmpty](#isempty)
-    - [isNotEmpty](#isnotempty)
+  - [Constructor](#constructor)
+  - [add](#add)
+  - [remove](#remove)
+  - [replace](#replace)
+  - [has](#has)
+  - [list](#list)
+  - [isEmpty](#isempty)
+  - [isNotEmpty](#isnotempty)
 
 
 # Example

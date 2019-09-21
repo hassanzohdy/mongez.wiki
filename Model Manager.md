@@ -21,33 +21,26 @@ The [ModelTrait](./model-trait) is injected here so any model that extends this 
 
 namespace App;
 
-use HZ\Laravel\Organizer\App\Managers\Model;
+use HZ\Illuminate\Mongez\Managers\Database\MYSQL;
 
 class User extends Model
 {
 }
 ```
 
-# Model Aliasing
-If yuo're going to use this model many times, i recommend you to set an alias for it in `config/app.php` in the aliases section for ease of use and future debugging purposes.
+# Get model info
 
-`config/app.php`
+To get all information returned from the database, use the `info` method.
 
 ```php
-    'aliases' => [
-        'Model' => HZ\Laravel\Organizer\App\Managers\Model::class,
-    ],
+$user = User::find(531);
+
+dd($user->info()); // array of info for the user record. 
+
 ```
 
-`User.php`
-```php
-<?php
+# MongoDB Model Manager
 
-namespace App;
+This model works with `MYSQL` driver, but there's another `Model Manager` that moderates the models for `MongoDB` driver.
 
-use Model;
-
-class User extends Model
-{
-}
-```
+[You can check it from here](./mongodb-model-manager).

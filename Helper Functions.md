@@ -15,12 +15,19 @@ Best way to inject your `functions` files is to add it in your `composer.json` f
 > Don't forget to run `composer dump-autoload` after adding the helper functions.
 
 # Available functions
-- [user](#user)
-- [repo](#repo)
-- [pre](#pre)
-- [pred](#pred)
-- [str_remove_first](#str_remove_first)
-- [array_remove](#arr_remove)
+- [Helper Functions](#helper-functions)
+- [Available functions](#available-functions)
+- [User](#user)
+  - [Example](#example)
+- [Repo](#repo)
+  - [Example](#example-1)
+- [Pre](#pre)
+  - [Example](#example-2)
+- [Pred](#pred)
+- [str_remove_first](#strremovefirst)
+  - [Example](#example-3)
+- [array_remove](#arrayremove)
+  - [Example](#example-4)
 
 # User
 
@@ -35,9 +42,11 @@ This is a shorthand function to get the object of current user
 echo user()->id; // 12
 ```
 
+> The `user()` function will return `null` if three is no authorized user model.
+
 # Repo
 
-`repo(string $repository): HZ\Laravel\Organizer\App\Contracts\RepositoryInterface`
+`repo(string $repository): HZ\Illuminate\Mongez\Contracts\Repositories\RepositoryInterface`
 
 This is the very fast and simple way to get a [Repository object](./repositories) 
 
@@ -49,6 +58,8 @@ $usersRepository = repo('users');
 
 $userDetails = $usersRepository->get(15);
 ```
+
+> If the passed repository name to the function does not exist in the `repositories` array, a `NotFoundRepositoryException` will be thrown. 
 
 # Pre
 
@@ -85,9 +96,9 @@ Exactly the same as but after it prints out the given variable, the application 
 
 # str_remove_first
 
-`str_remove_first(string $needle, string $object): string`
+`str_remove_first(string $needle, string $string): string`
 
-Remove from the given object the first occurrence for the given needle
+Remove from the given string the first occurrence for the given needle
 
 ## Example
 
@@ -99,7 +110,7 @@ echo str_remove_first('Hello', $name); // ,World!
 
 ```
 
-This is an alias function to [Str::removeFirst()](./macro-str#removefirst) method.
+> This is an alias function to [Str::removeFirst()](./macro-str#removefirst) method.
 
 
 # array_remove
@@ -127,4 +138,4 @@ dd($numbers); // [3, 4, 6, 2]
 
 ```
 
-This is an alias function to [Arr::remove()](./macro-arr#remove) method.
+> This is an alias function to [Arr::remove()](./macro-arr#remove) method.

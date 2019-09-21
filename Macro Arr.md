@@ -5,20 +5,19 @@ This macro class extends the `Illuminate\Support\Arr` class.
 - [Macro Arr](#macro-arr)
 - [Adding the macro](#adding-the-macro)
 - [Available methods](#available-methods)
-    - [Remove](#remove)
-        - [Method Syntax](#method-syntax)
-        - [Example](#example)
+  - [Remove](#remove)
+    - [Method Syntax](#method-syntax)
+    - [Example](#example)
 
 
 # Adding the macro
 By default, the macro is enabled once you installed the package successfully.
 
-To enable/disable it go to `app/organizer.php` and add or remove the macro in the `macros` section.
+To enable/disable it go to `config/mongez.php` and add or remove the macro in the `macros` section.
 
 ```php
-
     'macros' => [
-        Illuminate\Support\Arr::class => HZ\Laravel\Organizer\App\Macros\Support\Arr::class,
+        Illuminate\Support\Arr::class => HZ\Illuminate\Mongez\Macros\Support\Arr::class,
     ],
 ```
 

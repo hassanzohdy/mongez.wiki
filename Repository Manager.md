@@ -94,8 +94,8 @@ First create new file in `app/Repositories/Users/UsersRepository.php`.
 <?php 
 namespace App\Repositories\Users;
 
-use HZ\Laravel\Organizer\App\Managers\RepositoryManager;
-use HZ\Laravel\Organizer\App\Contracts\RepositoryInterface;
+use HZ\Illuminate\Mongez\Managers\RepositoryManager;
+use HZ\Illuminate\Mongez\Contracts\RepositoryInterface;
 
 class UsersRepository extends RepositoryManager implements RepositoryInterface
 {
@@ -134,8 +134,8 @@ namespace App\Repositories\Users;
 
 use App\Models\User\User;
 use Illuminate\Http\Request;
-use HZ\Laravel\Organizer\App\Managers\RepositoryManager;
-use HZ\Laravel\Organizer\App\Contracts\RepositoryInterface;
+use HZ\Illuminate\Mongez\Managers\RepositoryManager;
+use HZ\Illuminate\Mongez\Contracts\RepositoryInterface;
 
 class UsersRepository extends RepositoryManager implements RepositoryInterface
 {
@@ -205,8 +205,8 @@ namespace App\Repositories\Users;
 
 use App\Models\User\User;
 use Illuminate\Http\Request;
-use HZ\Laravel\Organizer\App\Managers\RepositoryManager;
-use HZ\Laravel\Organizer\App\Contracts\RepositoryInterface;
+use HZ\Illuminate\Mongez\Managers\RepositoryManager;
+use HZ\Illuminate\Mongez\Contracts\RepositoryInterface;
 
 class UsersRepository extends RepositoryManager implements RepositoryInterface
 {
@@ -273,8 +273,8 @@ namespace App\Repositories\Users;
 use App\Models\User\User;
 use Illuminate\Http\Request;
 use App\Items\User\User as UserItem;
-use HZ\Laravel\Organizer\App\Managers\RepositoryManager;
-use HZ\Laravel\Organizer\App\Contracts\RepositoryInterface;
+use HZ\Illuminate\Mongez\Managers\RepositoryManager;
+use HZ\Illuminate\Mongez\Contracts\RepositoryInterface;
 
 class UsersRepository extends RepositoryManager implements RepositoryInterface
 {
@@ -439,8 +439,8 @@ namespace App\Repositories\Users;
 
 use App\Models\User\User;
 use Illuminate\Http\Request;
-use HZ\Laravel\Organizer\App\Managers\RepositoryManager;
-use HZ\Laravel\Organizer\App\Contracts\RepositoryInterface;
+use HZ\Illuminate\Mongez\Managers\RepositoryManager;
+use HZ\Illuminate\Mongez\Contracts\RepositoryInterface;
 
 class UsersRepository extends RepositoryManager implements RepositoryInterface
 {
@@ -528,8 +528,8 @@ namespace App\Repositories\Users;
 
 use App\Models\User\User;
 use Illuminate\Http\Request;
-use HZ\Laravel\Organizer\App\Managers\RepositoryManager;
-use HZ\Laravel\Organizer\App\Contracts\RepositoryInterface;
+use HZ\Illuminate\Mongez\Managers\RepositoryManager;
+use HZ\Illuminate\Mongez\Contracts\RepositoryInterface;
 
 class UsersRepository extends RepositoryManager implements RepositoryInterface
 {
@@ -595,8 +595,8 @@ namespace App\Repositories\Users;
 
 use App\Models\User\User;
 use Illuminate\Http\Request;
-use HZ\Laravel\Organizer\App\Managers\RepositoryManager;
-use HZ\Laravel\Organizer\App\Contracts\RepositoryInterface;
+use HZ\Illuminate\Mongez\Managers\RepositoryManager;
+use HZ\Illuminate\Mongez\Contracts\RepositoryInterface;
 
 class UsersRepository extends RepositoryManager implements RepositoryInterface
 {
@@ -644,8 +644,8 @@ namespace App\Repositories\Users;
 
 use App\Models\User\User;
 use Illuminate\Http\Request;
-use HZ\Laravel\Organizer\App\Managers\RepositoryManager;
-use HZ\Laravel\Organizer\App\Contracts\RepositoryInterface;
+use HZ\Illuminate\Mongez\Managers\RepositoryManager;
+use HZ\Illuminate\Mongez\Contracts\RepositoryInterface;
 
 class UsersRepository extends RepositoryManager implements RepositoryInterface
 {
@@ -857,8 +857,8 @@ namespace App\Repositories\Users;
 use App\Models\User\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
-use HZ\Laravel\Organizer\App\Managers\RepositoryManager;
-use HZ\Laravel\Organizer\App\Contracts\RepositoryInterface;
+use HZ\Illuminate\Mongez\Managers\RepositoryManager;
+use HZ\Illuminate\Mongez\Contracts\RepositoryInterface;
 
 class UsersRepository extends RepositoryManager implements RepositoryInterface
 {
@@ -892,8 +892,8 @@ use App\Models\User\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use App\Items\User\User as UserItem;
-use HZ\Laravel\Organizer\App\Managers\RepositoryManager;
-use HZ\Laravel\Organizer\App\Contracts\RepositoryInterface;
+use HZ\Illuminate\Mongez\Managers\RepositoryManager;
+use HZ\Illuminate\Mongez\Contracts\RepositoryInterface;
 
 class UsersRepository extends RepositoryManager implements RepositoryInterface
 {

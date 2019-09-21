@@ -7,6 +7,9 @@ Managers should be used to **encapsulate** common methods between same classes l
 - [Available Managers](#available-managers)
 
 # Available Managers
-- [Item](./items)
-- [Model](./database#models)
-- [RepositoryManager](./repository-manager)
+- [MYSQL Model Manager](./model-manager)
+- [MongoDB Model Manager](./mongodb-model-manager)
+- [Repository Manager](./repository-manager)
+- [MongoDB Repository Manager](./mongodb-repository-manager)
+- [Api Controller](./api-controller)
+- [Admin Api Controller](./admin-api-controller)

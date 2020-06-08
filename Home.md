@@ -84,7 +84,7 @@ Mongez provide every feature of it in command line interface to speed up your de
 php artisan engez:module <module-name>
 ```
 
-There are many command options for [create module](./EngezModule) for more details.
+There are many command options for [create module](./EngezModule.md) for more details.
 
 > Creating a resource file into target module
 
@@ -92,7 +92,7 @@ There are many command options for [create module](./EngezModule) for more detai
 php artisan engez:resource <resource-name> <module-name>
 ```
 
-For more details [create resource](./EngezResource).
+For more details [create resource](./EngezResource.md).
 
 
 # Creating a repository file into target module
@@ -101,17 +101,7 @@ For more details [create resource](./EngezResource).
 php artisan engez:repository <repository-name> <module-name>
 ```
 
-For more details [create repository](./EngezRepository).
-
-
-> Creating a model file into target module
-
-``` 
-php artisan engez:model <model-name> <module-name>
-```
-
-For more details [create model](./EngezModel).
-
+For more details [create repository](./EngezRepository.md).
 
 > Creating a model file into target module
 
@@ -119,7 +109,7 @@ For more details [create model](./EngezModel).
 php artisan engez:model <model-name> <module-name>
 ```
 
-For more details [create model](./EngezModel).
+For more details [create model](./EngezModel.md).
 
 > Creating a controller file into target module
 
@@ -127,7 +117,7 @@ For more details [create model](./EngezModel).
 php artisan engez:controller <controller-name> <module-name>
 ```
 
-For more details [create controller](./EngezController).
+For more details [create controller](./EngezController.md).
 
 > Creating a migration file into target module
 
@@ -135,7 +125,7 @@ For more details [create controller](./EngezController).
 php artisan engez:migration <migration-name> <module-name>
 ```
 
-For more details [create migration](./EngezController).
+For more details [create migration](./EngezMigration.md).
 
 > Run the database migrate to target modules
 
@@ -143,7 +133,7 @@ For more details [create migration](./EngezController).
 php artisan engez:migrate modules = list of modules
 ```
 
-For more details [run migrate](./EngezController).
+For more details [run migrate](./EngezMigrate.md).
 
 > Copying pre exist module in your projects.
 in this time there is a only ``users`` module that you can clone in your project
@@ -163,4 +153,4 @@ Replace ```<module-name>``` with one of pre existing modules
 
 By default mongez has a user module as pre existing module you can use.
 
-For more details [user module](./WhatYouGetInUsersModule).
+For more details [user module](./WhatYouGetInUsersModule.md).

@@ -83,7 +83,7 @@ Mongez provide every feature of it in command line interface to speed up your de
 php artisan engez:module <module-name>
 ```
 
-There are many command options for [create module](./EngezModule.md) for more details.
+There are many command options for [create module](./EngezModule) for more details.
 
 > Creating a resource file into target module
 
@@ -100,7 +100,7 @@ For more details [create resource](./EngezResource.md).
 php artisan engez:repository <repository-name> <module-name>
 ```
 
-For more details [create repository](./EngezRepository.md).
+For more details [create repository](./EngezRepository).
 
 > Creating a model file into target module
 
@@ -108,7 +108,7 @@ For more details [create repository](./EngezRepository.md).
 php artisan engez:model <model-name> <module-name>
 ```
 
-For more details [create model](./EngezModel.md).
+For more details [create model](./EngezModel).
 
 > Creating a controller file into target module
 
@@ -116,7 +116,7 @@ For more details [create model](./EngezModel.md).
 php artisan engez:controller <controller-name> <module-name>
 ```
 
-For more details [create controller](./EngezController.md).
+For more details [create controller](./EngezController).
 
 > Creating a migration file into target module
 
@@ -124,7 +124,7 @@ For more details [create controller](./EngezController.md).
 php artisan engez:migration <migration-name> <module-name>
 ```
 
-For more details [create migration](./EngezMigration.md).
+For more details [create migration](./EngezMigration).
 
 > Run the database migrate to target modules
 
@@ -132,7 +132,7 @@ For more details [create migration](./EngezMigration.md).
 php artisan engez:migrate modules = list of modules
 ```
 
-For more details [run migrate](./EngezMigrate.md).
+For more details [run migrate](./EngezMigrate).
 
 > Copying pre exist module in your projects.
 in this time there is a only ``users`` module that you can clone in your project
@@ -141,4 +141,4 @@ in this time there is a only ``users`` module that you can clone in your project
 php artisan clone:module <module-name>
 ```
 
-For more details [user module](./WhatYouGetInUsersModule.md).
+For more details [user module](./WhatYouGetInUsersModule).

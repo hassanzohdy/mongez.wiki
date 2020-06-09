@@ -46,4 +46,4 @@ in controllers will be Admin/module-name</strong>Controller.php and site/module-
 if your choice ``admin`` or ``site`` will generate only your choice in routes and controllers directories.
 
 
-[What you get in generated module](./WhatYouGetInModules)
+[What you get in generated module](./WhatYouGetInModules.md)

@@ -7,7 +7,6 @@
 - [Configurations](#configurations)
 - [Packages to install with](#packages-to-install-with)
 - [Mongez command lines](#mongez-command-lines)
-- [Creating a repository file into target module](#creating-a-repository-file-into-target-module)
 
 
 # Requirements
@@ -29,7 +28,7 @@ The package provides the following features to your project within the CLI inter
 - This will increase up the productivity of your development.
 - It supports `MYSQL` and `MongoDB` databases.
 - You don't care much about creating the `CRUD` system, we do this for you.
-- `Repositories`, `Contracts` **Interfaces**, `Exceptions`, `Models` and `Resources` are there for each module to be used!
+- `Repositories`, `Contracts` `Interfaces`, `Exceptions`, `Models` and `Resources` are there for each module to be used!
 - [Macros](./macros) are now very easy to be created.     
 - Many many helper functions and classes to inherit from are there.
 - Less code are here, you'll probably treat the application as a configuration more than a code.
@@ -69,14 +68,14 @@ Mongez provide every feature of it in command line interface to speed up your de
 
 `Here are list of command lines`
 
-- [Creating Module](#engezModule)
-- [Creating Resource](#engezResource)
-- [Creating Repository](#engezRepository)
-- [Creating Model](#engezModel)
-- [Creating Contoller](#engezController)
-- [Creating Migration](#engezMigration)
-- [Creating Migrate](#engezMigrate)
-- [Clone Module](#cloneModule)
+- Creating Module
+- Creating Resource
+- Creating Repository
+- Creating Model
+- Creating Controller
+- Creating Migration
+- Creating Migrate
+- Clone Module
 
 > Creating a module is simple and easy. Run the following command to create a module.
 
@@ -95,7 +94,7 @@ php artisan engez:resource <resource-name> <module-name>
 For more details [create resource](./EngezResource.md).
 
 
-# Creating a repository file into target module
+> Creating a repository file into target module
 
 ``` 
 php artisan engez:repository <repository-name> <module-name>
@@ -141,16 +140,5 @@ in this time there is a only ``users`` module that you can clone in your project
 ``` 
 php artisan clone:module <module-name>
 ```
-
-Copying pre exist module in your projects.
-in this time there is a only ``users`` module that you can clone in your project
-
-``` 
-php artisan clone:module <module-name>
-```
-
-Replace ```<module-name>``` with one of pre existing modules
-
-By default mongez has a user module as pre existing module you can use.
 
 For more details [user module](./WhatYouGetInUsersModule.md).

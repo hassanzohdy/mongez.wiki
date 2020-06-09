@@ -81,7 +81,7 @@ in ``rules`` key you can set all your validation based on your need.
 you will set common validation in ``all`` key and others validation rules you set it based on your ``store`` and ``update`` operation.
 
 
-### <a name"sitController"> What you get in controller of front </a>
+### <a name="siteController">What you get in controller of front</a>
 
 ``` php
 

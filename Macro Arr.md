@@ -2,13 +2,10 @@
 
 This macro class extends the `Illuminate\Support\Arr` class.
 
-- [Macro Arr](#macro-arr)
 - [Adding the macro](#adding-the-macro)
 - [Available methods](#available-methods)
   - [Remove](#remove)
-    - [Method Syntax](#method-syntax)
-    - [Example](#example)
-
+  - [Outer](#outer)
 
 # Adding the macro
 By default, the macro is enabled once you installed the package successfully.
@@ -23,6 +20,7 @@ To enable/disable it go to `config/mongez.php` and add or remove the macro in th
 
 # Available methods
 - [remove](#remove)
+- [outer](#outer)
   
 ## Remove
 Remove value from the given array
@@ -49,4 +47,25 @@ $numbers = Arr::remove(2, $numbers, true);
 
 dd($numbers); // [3, 4, 6, 2]
 
+```
+
+## Outer
+Get the all values that are not duplicated in the given arrays.
+
+### Method Syntax
+`Arr::outer(...$arrays): array`
+
+### Example
+
+```php
+
+use Illuminate\Support\Arr;
+
+$numbers = [1, 2, 3, 6];
+
+$otherNumbers = [3, 4, 5];
+
+$outerNumbers = Arr::outer($numbers, $otherNumbers);
+
+dd($outerNumbers); // [6, 4, 5]
 ```

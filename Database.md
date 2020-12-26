@@ -8,6 +8,7 @@ There are some few features is added in this package to be build a better applic
 - [Mysql key was too long error](#mysql-key-was-too-long-error)
 - [Models](#models)
 - [Example](#example)
+- [Model Prefix](#model-prefix)
 
 # Query builder
 
@@ -41,7 +42,7 @@ Go to `config/mongez.php` you will find in the beginning the following:
 
 This will automatically fix it for you.
 
-> If you want to disable it, set the value of `defaultStringLength` to zero.
+> If you want to disable it, set the value of `defaultStringLength` to `0`.
 
 Read more about it from [here](https://laravel-news.com/laravel-5-4-key-too-long-error).
 
@@ -52,10 +53,6 @@ Models are part of [Modules](./modules), they basically manage the database tabl
 Once you've created the table based on the [Blueprint loggers structure](#macro-blueprint), you can now `extend` the provided model in this package to automatically log any action for every record. 
 
 All you've to do is just to extend `HZ\Illuminate\Mongez\Managers\Database\MYSQL\Model` class instead of `Illuminate\Database\Eloquent\Model` as the model will automatically extend the base model.
-
-> Please note that all models here use softDeletes for deleting records.
-
-So now any model will extend our model it will automatically add the id of the user who created/updated/deleted it and the time of the action.
 
 
 # Example
@@ -94,14 +91,13 @@ public function store(Request $request)
 }
 ```
 
-Once you called the `save` method, the created_at/by and updated_at/by will automatically be filled by the current user id using the [user()](./helper-functions#user) to get the current user id and for the timestamp it will be the default behavior of the laravel model.  
+Once you called the `save` method, the created_at/created_by and updated_at/updated_by will automatically be filled by the current user id by using the [user() function](./helper-functions#user) to get the current user id and for the timestamp it will be the default behavior of the laravel model.  
 
-> You can override the user id by overriding the `byUser` in the model 
+> You can override the user id by overriding the `byUser` method in the model.
 
 ```php
 class User extends Model
 {
-    
     /**
      * Get user by id that will be used with created by, updated by and deleted by
      * 
@@ -115,3 +111,32 @@ class User extends Model
 ```
 
 For more information, please check [ModelTrait](./model-trait) and [ModelManager](./model-manager).
+
+
+# Model Prefix
+
+As Laravel supports only a unified database prefix which means only a prefix can be set to every model, Mongez provides a nice way to set a `prefix` for certain models instead of every model.
+
+## Example
+
+```php
+<?php
+
+namespace App\Modules\Blog\Models;
+
+use HZ\Illuminate\Mongez\Managers\Database\MongoDB\Model;
+// OR
+use HZ\Illuminate\Mongez\Managers\Database\MYSQL\Model;
+
+class Category extends Model 
+{
+    /**
+     * {@inheritDoc}
+     */
+    public $prefix = 'blog_ '; // now the table name will be blog_categories
+}
+
+$category = new Category;
+
+echo $category->getTable();// blog_categories
+```

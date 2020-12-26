@@ -1,6 +1,6 @@
 # ModelManager
 
-The `ModelManager` basically extends the `Eloquent` model which makes won't make any conflict with your current code.
+The `ModelManager` basically extends the `Eloquent` model which won't make any conflict with your current code.
 
 # Fillable fields
 
@@ -39,8 +39,19 @@ dd($user->info()); // array of info for the user record.
 
 ```
 
+# Available Methods
+
+- [byUser()](#byUser)
+
+# byUser
+`byUser(): int`
+
+Get user id that will be used with created by, updated by and deleted by.
+
+This methods returns the current logged in user id to be used to fill the `created_by` | `updated_by` | `deleted_by` columns. 
+
 # MongoDB Model Manager
 
-This model works with `MYSQL` driver, but there's another `Model Manager` that moderates the models for `MongoDB` driver.
+This model works with `MYSQL` driver, but there's another `Model Manager` that moderates models for `MongoDB` driver.
 
 [You can check it from here](./mongodb-model-manager).

@@ -19,18 +19,6 @@ This macro class extends the `Illuminate\Http\Request` class.
         - [Example](#example-3)
 
 
-# Adding the macro
-By default, the macro is enabled once you installed the package successfully.
-
-To enable/disable it go to `app/mongez.php` and add or remove the macro in the `macros` section.
-
-```php
-
-    'macros' => [
-        Illuminate\Http\Request::class => HZ\Illuminate\Mongez\Macros\Http\Request::class,
-    ],
-```
-
 # Available methods
 - [referer](#referer)
 - [uri](#uri)
@@ -38,7 +26,7 @@ To enable/disable it go to `app/mongez.php` and add or remove the macro in the `
 - [authorizationValue](#authorizationValue)
   
 ## referer
-Get request referer.
+Get request referer url.
 
 ### Method Syntax
 `Http::referer(): string`
@@ -65,16 +53,18 @@ $uri = $request->uri(); // for example: /posts
 Get request authorization header content.
 
 ### Method Syntax
-`Http::authorization(): string`
+`Http::authorization(): array`
 
 ### Example
 
 ```php
-$authorization = $request->authorization(); // Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VySWQiOiJiMDhmODZhZi0zNWRhLTQ4ZjItOGZhYi1jZWYzOTA0NjYwYmQifQ.-xN_h82PHVTCMA9vdoHrcZxH-x5mb11y1537t3rGzcM
+list($type, $tokenOrKey) = $request->authorization(); // Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VySWQiOiJiMDhmODZhZi0zNWRhLTQ4ZjItOGZhYi1jZWYzOTA0NjYwYmQifQ.-xN_h82PHVTCMA9vdoHrcZxH-x5mb11y1537t3rGzcM
+// it will be 
+// [Bearer, eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VySWQiOiJiMDhmODZhZi0zNWRhLTQ4ZjItOGZhYi1jZWYzOTA0NjYwYmQifQ.-xN_h82PHVTCMA9vdoHrcZxH-x5mb11y1537t3rGzcM]
 ```
 
 ## authorizationValue
-Get request authorization header **value only without the key**.
+Get request authorization header **value only without the type**.
 
 ### Method Syntax
 `Http::authorizationValue(string|bool $authorizationType = true): string|null`

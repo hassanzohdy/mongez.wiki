@@ -17,12 +17,12 @@ The create method is responsible for creating the main entity and any related en
 
 ```php
 /**
- * Create new repository item and store it in database
+ * Create new record
  * 
- * @param  \Illuminate\Http\Request $request
+ * @param  \Illuminate\Http\Request|array $data
  * @return Illuminate\Database\Eloquent\Model
  */
-public function create(Request $request): Model;
+public function create($data);
 ```
 
 # Update
@@ -30,13 +30,13 @@ The update method is responsible for updating the main entity and any related en
 
 ```php
 /**
- * Update repository item and store it in database
+ * Update a the given record id
  * 
- * @param  int $id
- * @param  \Illuminate\Http\Request $request
+ * @param  int id
+ * @param  \Illuminate\Http\Request|array $data
  * @return Illuminate\Database\Eloquent\Model
  */
-public function update(int $id, Request $request): Model;
+public function update(int $id, $data);
 ```
 
 # Delete 
@@ -44,15 +44,13 @@ public function update(int $id, Request $request): Model;
 Delete the repository entity and all of its related entities.
 
 ```php
-
-    /**
-     * Delete a specific record
-     * 
-     * @param  int id
-     * @return bool
-     */
-    public function delete(int $id): bool;
-
+/**
+ * Delete a specific record
+ * 
+ * @param  int id
+ * @return bool
+ */
+public function delete(int $id): bool;
 ```
 
 # Has 
@@ -60,14 +58,13 @@ Delete the repository entity and all of its related entities.
 Determine if the given id exists in database.
 
 ```php
-
-    /**
-     * Determine whether the given id exists 
-     * 
-     * @param  int id
-     * @return bool
-     */
-    public function has(int $id): bool;
+/**
+ * Determine whether the given id exists 
+ * 
+ * @param  int id
+ * @return bool
+ */
+public function has(int $id): bool;
 ```
 
 
@@ -75,27 +72,24 @@ Determine if the given id exists in database.
 Retrieve records from database based on the given options as it could be anything like `select`, `filtering`, `ordering` ...etc.
 
 ```php
-
-    /**
-     * List of records
-     * 
-     * @param  array options
-     * @return Illuminate\Support\Collection
-     */
-    public function list(array $option): Collection;
-    
+/**
+ * List of records
+ * 
+ * @param  array options
+ * @return Illuminate\Support\Collection
+ */
+public function list(array $option): Collection;
 ```
 
 # Get
 Get full details for the given id 
 
 ```php
-    /**
-     * Get a specific record with full details
-     * 
-     * @param  int id
-     * @return \Item
-     */
-    public function get(int $id): Item;
-    
+/**
+ * Get a specific record with full details
+ * 
+ * @param  int id
+ * @return \Item
+ */
+public function get(int $id): Item;
 ```

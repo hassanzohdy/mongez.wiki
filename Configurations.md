@@ -12,21 +12,21 @@ in the `config/auth.php` add the following code
 
 ```php
 return [
-    
     'guards' => [
-        // .. at the bottom of the guards key
-        // add the admin guard info
+        // add all of the app types here 
+        // its so important to keep the / at the bottom of the list as it may not work properly.
         'admin' => [
             'driver' => 'session',
             'provider' => 'users',
             'repository' => 'users',
-        ],
-        
+            'prefix' => '/admin',
+        ],        
          // it maybe customers in the front site instead of users
         'site' => [
             'driver' => 'session',
             'provider' => 'users',
             'repository' => 'users',
+            'prefix' => '/',
         ],        
     ],
 
@@ -55,10 +55,11 @@ return [
 ];
 ```
 
-We didn't change anything but we add only the `admin` and `site` keys to the `guards` array, so we can determine which provider to be used when we're in the admin or the front office site.
+We didn't change pretty much staff here but we added the app type like `admin` and `site` keys to the `guards` array, so we can determine which provider to be used when we're in the admin or the front office site.
 
+> Don't forget to set the prefix otherwise it won't work.
 
-## Filesystem
+## Filesystem config
 If you don't have sensitive files, you may change the path of the `local` storage from `storage_path('app')` to `public_path()`  
 
 `config/filesystem.php`
@@ -84,6 +85,24 @@ If you don't have sensitive files, you may change the path of the `local` storag
     ],
 ```
 
+## Database config
+
+If you're using MongoDB as your database, don't forget to include it in the `config/database.php` file under `connections` key, here's an array to add it directly.
+
+```php
+    'mongodb' => [
+        'driver'   => 'mongodb',
+        'host'     => env('DB_HOST'),
+        'port'     => env('DB_PORT'),
+        'database' => env('DB_DATABASE'),
+        'username' => env('DB_USERNAME'),
+        'password' => env('DB_PASSWORD'),
+        'options'  => []
+    ],
+```
+
+Then update database information in `.env` file.
+
 # ENV
 As the package is for APIs, we should've at least an `API key` for non authorized requests, which means the requests that the user is not logged in.
 
@@ -98,3 +117,7 @@ For example:
 ```
 API_KEY=QA34GH9ZXDRFF5TY7UJMHL9YXWZ15V4A
 ```
+
+# Mongez Config File
+
+This file provides a list of configurations that match a category in the package, you'll find a full documentation in its corresponding section.

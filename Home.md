@@ -14,6 +14,8 @@
 - [Traits](#traits)
 - [Helpers](#helpers)
 - [Events](#events)
+- [Creating New Projects](#creating-new-projects)
+- [Todo](#todo)
 
 # Requirements
 - Laravel `>=5.6` 
@@ -24,9 +26,13 @@ Run the following Command in your cli.
 
 `composer require hassanzohdy/mongez`
 
-# Why Mongez
+# What Is Mongez
 
-This package massively relies on only APIs backend as it doesn't support any kind of `views`
+Mongez is a `Module Based` builder that creates an encapsulated module that makes coding easier and more organized.
+
+This package massively relies on only APIs backend only.
+
+> A UI Support will be included soon.
 
 The package provides the following features to your project:
 
@@ -36,6 +42,7 @@ The package provides the following features to your project:
 - You don't care much about creating the `CRUD` system, we do this for you.
 - `Repositories`, `Contracts` **Interfaces**, `Exceptions`, `Models` and `Resources` are there for each module to be used!
 - [Macros](./macros) are now very easy to be created.     
+- Powerful CLI Commands, such as creating entire module with one simple command.
 - Many many helper functions and classes to inherit from are there.
 - Less code are here, you'll probably treat the application as a configuration more than a code.
 
@@ -50,9 +57,7 @@ Once its done run the following command to create the `config/mongez.php` file.
 See [Rest of configurations](./configurations) for more details.
 
 # Packages to install with
-
 As mentioned earlier, this package mostly for APIs backends, so you would need to take care of `cors`, luckily [there is a laravel package for this matter](https://github.com/barryvdh/laravel-cors).
-
 
 If you're going to use mongodb then don't forget to install the [`Laravel mongodb driver handler`](https://github.com/jenssegers/laravel-mongodb).
  
@@ -77,8 +82,6 @@ See full documentation about database [here](./database).
 # Macros
 
 Macros are used to extend `append` methods to existing classes on the runtime without modifying the original class.
-
-All macros should be placed in `app/Macros` directory.
 
 See full documentation about macros [here](./macros).
 
@@ -105,3 +108,25 @@ See full documentation about helpers [here](./helpers).
 # Events
 
 Laravel provides a great [Event system](https://laravel.com/docs/master/events) but [Mongez events](./events) provides a `simpler one`.
+
+# Creating New Projects
+We're providing a quick start projects for both MongoDB and MYSQL Projects.
+
+See full documentation about new projects [here](./quick-start-projects).
+
+# Todo
+
+- Database
+    - `whereLocationNear`: for MYSQL.
+- UI
+    - Full UI Management.
+- Access Token
+    - Using Standard JWT
+- Adding Unit Testing
+- Adding Docker
+- Adding Circle CI
+- Separating Database Managers into standalone ones.
+    - Repository Manager
+    - Filter Manager
+- Create An Extendable User Repository, ie Customer Repository
+    - For Login|Forget Password|Reset Password...etc

@@ -4,7 +4,7 @@ The `ModelManager` basically extends the `Eloquent` model which makes won't make
 
 This model works with `MongoDB` driver.
 
-When you create a module using the `Module creator command line`[./modules], the package will detect the database driver and assign to the model the proper base model class either for `MYSQL` or `MongoDB`. 
+When you create a module using the [`Module creator command line`](./modules), the package will detect the database driver and assign to the model the proper base model class either for `MYSQL` or `MongoDB`. 
 
 Pretty much everything in the [Mysql Model Manger](./model-manager) are implemented here, but there are more methods to talk about in our MongoDB Manager.
 
@@ -29,10 +29,6 @@ $user->email = 'hassanzohdy@gmail.com';
 
 $user->save();
 
-dd($user->info()); // [id => 1, name => 'Hasan Zohdy', email => 'hassanzohdy@gmail.com']
-
-// OR
-
 echo $user->id; // 1
 
 // create another record
@@ -50,7 +46,20 @@ echo $user->id; // 2
 
 So you can now normally use the same `id` column with auto incremental values.
 
+# Available Methods
+
+- [getNextId](#get-next-id)
+- [nextId](#next-id)
+- [lastInsertId](#last-insert-id)
+- [sharedInfo](#sharedInfo)
+- [associate](#associate)
+- [reassociate](#reassociate)
+- [disassociate](#disassociate)
+- [byUser](#byUser)
+
 # Get next id
+
+`public static getNextId(): int`
 
 Return the next id of a model.
 
@@ -64,6 +73,7 @@ This feature is already exists in [MYSQL macro](./macro-query) and is implemente
 
 
 # Next id
+`public static nextId(): int`
 
 Update next id of the model and return the new id
 
@@ -75,20 +85,12 @@ $nextId = User::nextId(); // 3
 
 # Last Insert id
 
+`public static lastInsertId(): int`
+
 Get last inserted id of a model
 
 ```php
 $nextId = User::lastInsertId(); // 1
-```
-
-# info
-
-Get all document info 
-
-```php
-$user = User::find(1);
-
-dd($user->info()); // [all document info]
 ```
 
 # sharedInfo
@@ -166,6 +168,23 @@ class User extends Model
 }
 ```
 
+If the shared info are a simple plain array, then we can use the `SHARED_INFO` constant instead of the `sharedInfo` method. 
+
+```php
+<?php
+
+namespace App\Modules\Users\Models;
+
+use HZ\Illuminate\Mongez\Managers\Database\MongoDB\Model;
+
+class User extends Model
+{
+    /**
+     * {@inheritDoc}
+     */
+    public const SHARED_INFO = ['id', 'name', 'image'];
+}
+```
 Now when we create a new post:
 
 ```php
@@ -214,42 +233,43 @@ Let's assume we've a `Team` model which contains list of members `User` Model, S
 So the team sometimes may get bigger and new members could be added:
 
 ```php
-$MissHendElMahelawy = User::find(81);
+$missHendElMahelawy = User::find(81);
 
-$ElMahelawyTeam = Team::find(185);
+$elMahelawyTeam = Team::find(185);
 
-$members = $ElMahelawyTeam->members;
+$members = $elMahelawyTeam->members;
 
 $members[] = $missHendElMahelawy->sharedInfo();
 
-$ElMahelawyTeam->members = $members;
+$elMahelawyTeam->members = $members;
 
-$ElMahelawyTeam->save();
+$elMahelawyTeam->save();
 ```
 
 The previous code will inject the new team member to the team members list.
 
 Instead of doing that, use the [`associate method instead`](#associate-method).
 
-# Associate method
+# associate
+
+`associate(Model|array|scalar $modelInfo, string $column): Model`
 
 Associate the given model/data to the given column in the current model.
-
-`associate(array|Model $info, string $column): Model`
 
 In our previous example, we can change it for a better code:
 
 ```php
-$MissHendElMahelawy = User::find(81);
+$missHendElMahelawy = User::find(81);
 
-$ElMahelawyTeam = Team::find(185);
+$elMahelawyTeam = Team::find(185);
 
-$ElMahelawyTeam->associate($MissHendElMahelawy, 'members')->save();
+$elMahelawyTeam->associate($missHendElMahelawy, 'members')->save();
 ```
 
 This will do exactly the same in the database.
 
 # Disassociate
+`disassociate(Model|array|scalar $modelInfo, string $column | string $searchBy = 'id'): Model`
 
 What if we want to remove `Mr Hendawy` from the team members list?
 
@@ -260,20 +280,18 @@ We could use the `disassociate` method for that purpose.
 ```php
 $mrHendawy = User::find(12);
 
-$ElMahelawyTeam = Team::find(185);
+$elMahelawyTeam = Team::find(185);
 
-$ElMahelawyTeam->disassociate($mrHendawy, 'members')->save();
+$elMahelawyTeam->disassociate($mrHendawy, 'members')->save();
 ```
 
 Now `Mr Hendawy` no longer part of the team, and the `members` array is reindexed.
 
-
 # Reassociate
 
+`reassociate(Model|array|scalar $modelInfo, string $column): Model`
+
 Sometimes the team member data is updated, so we want to update it in the `members` list as well.
-
-`reassociate(array|Model $info, string $column): Model`
-
 
 ```php
 // let's say we want to update Mr. Mangawy's name
@@ -285,12 +303,18 @@ $mrMangawy->save();
 
 // now we need to modify his membership info in the team.
 
-$ElMahelawyTeam = Team::find(185);
+$elMahelawyTeam = Team::find(185);
 
-$ElMahelawyTeam->reassociate($mrMangawy, 'members')->save();
+$elMahelawyTeam->reassociate($mrMangawy, 'members')->save();
 ```
 
 > Please note that Mongez doesn't conflict with [Laravel MongoDB Driver Relationships](https://github.com/jenssegers/laravel-mongodb#relations), but it implements a different approach.
 
 
 
+# byUser
+`byUser(): array|null`
+
+Returns the info of the current `creating` | `updating` model info to be used with the `CREATED_BY` | `UPDATED_BY` columns. 
+
+> This method you may not use it at all but it is used internally when creating or updating a model.

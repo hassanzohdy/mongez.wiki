@@ -1,668 +1,584 @@
 # Repositories
 
-The repository design pattern is a powerful strategy to map your data models and make it easier.
-
-
-- [Repositories](#repositories)
-- [What are repositories](#what-are-repositories)
-- [Creating new repository](#creating-new-repository)
-- [Repository methods](#repository-methods)
-- [Creating database tables](#creating-database-tables)
-  - [Create Method](#create-method)
-  - [Update Method](#update-method)
-  - [Has method](#has-method)
-  - [Delete method](#delete-method)
-  - [List method](#list-method)
-  - [Get method](#get-method)
-- [Repository Manager](#repository-manager)
-
-# What are repositories
+The repository design pattern is a powerful strategy to map your data models and communicate with database through it.
 
 Repositories are your database handler for each `module` | `section` of your application.
 
-For example, the `UsersRepository` is responsible for handling everything related to the user regarding the **CRUD** operations.
+# Table Of Contents
+- [Configurations](#repositories-configurations)
+- [Repository Managers](#repositories-managers)
+    - [MYSQL Repository Manager](./mysql-repository-manager)
+    - [MongoDB Repository Manager](./mongodb-repository-manager)
+- [Repository Structure](#repository-structure)
+- Contracts
+    - [Repository Interface](./repository-contract)
+- Traits
+    - [Repository Trait](./repository-trait)
+- Helpers
+    - [repo()](./helper-functions#repo)
 
-Every repository **MUST** implement the [Repository Interface](./repository-contract) to make your code more generic and has its own standards.
+# Repositories Configurations
 
-# Creating new repository
+In `config/mongez.php` there `repositories` section, you'll find all created repositories in the project.
 
-Now let's see how to create new repository and register it.
-
-First create new file in `app/Modules/Users/Repositories/UsersRepository.php`.
-
+`config/mongez.php`
 ```php
-<?php 
-namespace App\Repositories\Users;
-
-use HZ\Illuminate\Mongez\Contracts\RepositoryInterface;
-
-class UsersRepository implements RepositoryInterface
-{
-}
-```
-
-> I alway prefer grouping files/classes in one directory, so if we've for example users and users groups, then it should be saved in `Users` directory for example.
-
-Now go to `config/mongez.php` and in the `repositories` section add your **repository alias** as key and the repository class path as its value.
-
-```php
-
     'repositories' => [
          'users' => App\Repositories\Users\UsersRepository::class,
     ],
 ```
 
-The `users` key is used for easy access using the [repo()](./helper-functions#repo) function.
+> Don't forget to not remove this line `// Auto generated repositories here: DO NOT remove this line.` as the auto update won't work without it.
 
-# Repository methods
+# Repositories In Mongez
 
-Based on the [Repository Interface](./repository-contract) we've the following methods that should be implemented in every repository.
+Every repository **MUST** implement the [Repository Interface](./repository-contract) to make your code more generic and has its own standards.
 
-- [create](#create-method)
-- [update](#create-method)
-- [has](#get-method)
-- [delete](#create-method)
-- [list](#list-method)
-- [get](#get-method)
+A repository is created when creating any module automatically.
 
-# Creating database tables
+Every repository has a `name` that is being used to identify itself and we'll talk about why it's important later.
 
-Our main example here will be on users.
+# Repository Managers
+There are two repository managers in Mongez, one for MYSQL and one for MongoDB databases.
 
-So let's assume we've the following tables in our database.
+Each one will make working with data in models very much easier.
 
-Users table
-```
- id  int auto_increment PRIMARY 
- first_name varchar 
- last_name varchar
- email varchar UNIQUE
- password varchar
- image text
- created_at timestamp
- updated_at timestamp 
- deleted_at timestamp nullable INDEX
-```
+# Repository Main Responsibilities
+As listed in [Repository Interface](./repository-contract), each repository contains 6 main methods that are responsible for `CRUD` operations, mainly the repository managers will mostly manage these methods for you.   
 
-Permissions table
+# Repository Structure
 
-```
- id  int auto_increment PRIMARY 
- name varchar 
- route varchar
- method varchar
-```
-
-User permissions table
-```
- id  int auto_increment PRIMARY 
- permission_id int INDEX
- user_id int INDEX
-```
-
-A quick example for repository usage is something like this
-
-> I'm assuming that you're familiar with laravel relationships between models so the user model will `hasMany` of `permissions` and the permissions model will `belongsTo` the user for the entire example here. 
-
-Now let's create our `UsersRepository.php` class in `apps/Repositories/Users`.
-
-
-## Create Method
-
-So let's start implementing the **create** method to store new user to database.
-
-UsersRepository.php
+A typical Repository contains the following in either database engines:
 
 ```php
-namespace App\Repositories\Users;
-
-use App\Models\User\User;
-use App\Models\User\Permission;
-use Illuminate\Database\Eloquent\Model;
-use HZ\Illuminate\Mongez\Contracts\RepositoryInterface;
-
-class UsersRepository implements RepositoryInterface
+class UsersRepository extends RepositoryManager implements RepositoryInterface 
 {
     /**
-     * {@inheritDoc}
-     */ 
-    public function create(Request $request): User
+     * Repository Name
+     *
+     * @const string
+     */
+    const NAME = 'repo-name';
+    
+    /**
+     * Model class name
+     *
+     * @const string
+     */
+    const MODEL = Model::class;
+
+    /**
+     * Resource class name
+     *
+     * @const string
+     */
+    const RESOURCE = Resource::class;
+
+    /**
+     * Set the columns of the data that will be auto filled in the model
+     * 
+     * @const array
+     */
+    const DATA = [];       
+    
+    /**
+     * Auto save uploads in this list
+     * If it's an indexed array, in that case the request key will be as database column name
+     * If it's associated array, the key will be request key and the value will be the database column name 
+     * 
+     * @const array
+     */
+    const UPLOADS = [];       
+    
+    /**
+     * Auto fill the following columns as arrays directly from the request
+     * It will encoded and stored as `JSON` format, 
+     * it will be also auto decoded on any database retrieval either from `list` or `get` methods
+     * 
+     * @const array
+     */
+    const ARRAYBLE_DATA = [];
+
+    /**
+     * Set columns list of integers values.
+     * 
+     * @cont array  
+     */
+    const INTEGER_DATA = [];
+
+    /**
+     * Set columns list of float values.
+     * 
+     * @cont array  
+     */
+    const FLOAT_DATA = [];
+
+    /**
+     * Set columns of booleans data type.
+     * 
+     * @cont array  
+     */
+    const BOOLEAN_DATA = [];
+    
+    /**
+     * Set columns list of date values.
+     * 
+     * @cont array  
+     */
+    const DATE_DATA = [];
+    
+    /**
+     * Add the column if and only if the value is passed in the request.
+     * 
+     * @cont array  
+     */
+    const WHEN_AVAILABLE_DATA = [];
+
+    /**
+     * Filter by columns used with `list` method only
+     * 
+     * @const array
+     */
+    const FILTER_BY = [];
+
+    /**
+     * Set all filter class you will use in this module
+     * 
+     * @const array 
+     */
+    const FILTERS = [
+        Filter::class
+    ];
+    
+    /**
+     * Determine wether to use pagination in the `list` method
+     * if set null, it will depend on pagination configurations
+     * 
+     * @const bool
+     */
+    const PAGINATE = null;
+
+    /**
+     * Number of items per page in pagination
+     * If set to null, then it will taken from pagination configurations
+     * 
+     * @const int|null
+     */
+    const ITEMS_PER_PAGE = null;
+
+    /**
+     * Set any extra data or columns that need more customizations
+     * Please note this method is triggered on create or update call
+     * 
+     * @param   mixed $model
+     * @param   \Illuminate\Http\Request $request
+     * @return  void
+     */
+    protected function setData($model, $request) 
     {
-        $user = new User;
-
-        $user->first_name = $request->first_name;
-        $user->last_name = $request->last_name;
-        $user->email = $request->email;
-        
-        if ($request->image) {
-            $user->image = $request->image->store('images');
-        }
-
-        $user->save();
-
-        if ($request->permissions) {
-            foreach ($request->permissions as $permissionId) {
-                $permission = Permission::find($permissionId);
-
-                $user->permissions->save($permission);
-            }
-        }
-
-        return $user;
+        // 
+    }
+    
+    /**
+     * Do any extra filtration here
+     * 
+     * @return  void
+     */
+    protected function filter() 
+    {
+        // 
     }
 }
 ```
 
-The [RepositoryInterface](./repository-contract) requires to return the `Model` object for both methods `create` and `update`.
+Now let's take it slowly.
+
+We can split the previous example into 3 sections:
+- Repository Main Configurations.
+- Creating|Updating Constants|Methods
+- Listing Constants|Methods
 
 
-But the `User` class is already an instance of `Model` so we can simply make it our return type and remove the `Model` class.
+### Repository Main Configurations
+These configurations rely on 3 main constants:
+
+- `NAME`: Sets the repository name that will be used as an alias to the repository class.
+- `MODEL`: Sets the main model class.
+- `RESOURCE`: Sets the main resource class.
+
+The `NAME` constant is defining the alias name for the repository.
+
+The next constant is `MODEL` this is the primary model class name which will be used for all queries in the repository.
+
+The last one is `RESOURCE`, it is used with the `list` and `get` methods to map the `MODEL` data into an `array` resource.  
+
+### Creating And Updating Data By Repository Managers
+
+As a repository extends any repository manager, these managers provide a nicer and easier way to map|insert your data smoothly.
+
+> Please note that all of the coming CONSTANTS|methods will be called in `create` and `update` methods.
+
+We can split it into two ways:
+- Simple direct data.
+- More complicated data.
+
+#### Simple Data
+
+This is where the insert|update `CONSTANTS` come into play, these constants map your data in the model.
+
+The following constants are responsible for mapping data.
+
+#### The DATA CONSTANT
+
+This constant is responsible for storing data directly into the model without any customization|mutation.
+
+ For example:
+
+ ```php
+/**
+ * Set the columns of the data that will be auto filled in the model
+ * 
+ * @const array
+ */
+const DATA = ['name', 'email', 'password'];           
+ ```
+
+This will automatically store the data like this:
 
 ```php
-namespace App\Repositories\Users;
+$user = new User; // this step is done at the beginning.
 
-use App\Models\User\User;
-use App\Models\User\Permission;
-use HZ\Illuminate\Mongez\Contracts\RepositoryInterface;
+$user->name = $request->name;
+$user->email = $request->email;
+```
 
-class UsersRepository implements RepositoryInterface
-{
+An exception for the `password` column, if a `password` is provided in the `DATA` constant, it will be checked first if there is a value for it, if so then this column is filled with an encrypted|hashed value for password as follows:
+
+```php
+if ($request->password) {
+    $user->password = bcrypt($request->password);
+}
+```
+
+> If the value of is not coming from the request, it will be stored as NULL, so be careful when creating your columns in the database with the `nullable` options.
+
+The previous statement means that if for example the `name` is not provided in the request, it will be set to the model with null:
+
+```php
+$model->name = $request->name ?? null;
+```
+
+#### The UPLOADS CONSTANT
+
+This constant is responsible for any uploading files, this is useful for uploads.
+
+##### How it works
+
+The request is being checked if there is an uploaded file with the name in the `UPLOADS` array, if the file is provided and is valid it will be uploaded, otherwise it will be skipped.
+
+```php
     /**
-     * {@inheritDoc}
-     */ 
-    public function create(Request $request): User
-    {
-        $user = new User;
+     * Auto save uploads in this list
+     * If it's an indexed array, in that case the request key will be as database column name
+     * If it's associated array, the key will be request key and the value will be the database column name 
+     * 
+     * @const array
+     */
+    const UPLOADS = ['image'];
+```
 
-        $user->first_name = $request->first_name;
-        $user->last_name = $request->last_name;
-        $user->email = $request->email;
-        
-        if ($request->image) {
-            $user->image = $request->image->store('images');
-        }
+In the above example, we added `image` column in our `UPLOADED` array, if that key is presented in our request, then the `image` file will be uploaded.
 
-        $user->save();
+##### Uploads directory and name
 
-        if ($request->permissions) {
-            foreach ($request->permissions as $permissionId) {
-                $permission = Permission::find($permissionId);
+By default, all uploads are stored in `data` directory, you can change the default uploads directory in `config/mongez.php` file in `repository` >> `uploadsDirectory` key.
 
-                $user->permissions->save($permission);
-            }
-        }
+```php
+    'repository' => [
+        'uploadsDirectory' => 'data',
+    ],
+```
 
-        return $user;
+> If sets to null, then it won't be used
+
+This uploads directory will be the parent directory for all uploads, now for each repository there will be a standard pattern for storing files which is:
+
+> repository-name/id/file-name.extension
+
+So the full path wil lbe stored in database will look like:
+> uploadsDirectory/repository-name/id/file-name.extension
+
+For example:
+
+```
+data/users/123/my-picture.jpg
+```
+
+##### Keeping file names
+
+By default all uploaded file names are kept as uploaded, you can control this behavior by adding `UPLOADS_KEEP_FILE_NAME` constant in your repository and set it to false.
+
+```php
+/**
+ * If set to true, then the file will be stored as its uploaded name
+ *
+ * @const bool|null
+ */
+const UPLOADS_KEEP_FILE_NAME = false;
+```
+
+Or you can set it to all repositories in `config/mongez.php` in the `repository` options and set `keepUploadsName` to `false`|`true` 
+
+```php
+    'repository' => [
+        'uploadsDirectory' => 'data',
+        'keepUploadsName' => true,
+    ],
+```
+
+##### Setting Uploads Directory
+
+As mentioned earlier, the default directory for the repository is the repository name, but this can be changed by adding `UPLOADS_DIRECTORY` constant in the repository itself.
+
+```php
+/**
+ * Uploads directory name
+ *
+ * @const string
+ */
+const UPLOADS_DIRECTORY = 'new-users';
+```
+
+In that case all uploads in this repository will be located as:
+
+```
+data/new-users/{id}/file-name.extension
+```
+
+#### The ARRAYBLE_DATA CONSTANT
+
+This constant is responsible for storing arrays|object into database.
+
+> If the column value is not presented in the request it will be stored as `[]`.
+
+In MYSQL, the data in any column in that constant is json encoded and decoded on retrieval.
+
+In MongoDB, it's stored as arrays|objects as MongoDB accepts arrays and objects.
+
+```php
+/**
+ * Auto fill the following columns as arrays directly from the request
+ * It will encoded and stored as `JSON` format, 
+ * it will be also auto decoded on any database retrieval either from `list` or `get` methods
+ * 
+ * @const array
+ */
+const ARRAYBLE_DATA = ['permissions'];
+```
+
+#### The INTEGER_DATA CONSTANT
+
+This constant is responsible for casting any column into an `integer`.
+
+> If the column value is not presented in the request it will be stored as `0`.
+
+```php
+
+/**
+ * Set columns list of integers values.
+ * 
+ * @cont array  
+ */
+const INTEGER_DATA = ['age', 'salary'];
+```
+
+#### The FLOAT_DATA CONSTANT
+
+This constant is responsible for casting any column into an `float`.
+
+> If the column value is not presented in the request it will be stored as `0`.
+
+```php
+/**
+ * Set columns list of integers values.
+ * 
+ * @cont array  
+ */
+const FLOAT_DATA = ['tax', 'netSalary'];
+```
+#### The BOOLEAN_DATA CONSTANT
+
+This constant is responsible for casting any column into an `boolean` value.
+
+> If the column value is not presented in the request it will be stored as `false`.
+
+```php
+/**
+ * Set columns list of integers values.
+ * 
+ * @cont array  
+ */
+const BOOLEAN_DATA = ['isActive', 'isPremiumAccount'];
+```
+#### The DATE_DATA CONSTANT
+
+This constant is responsible for casting any column into an `dateTimestamp` value.
+
+> If the column value is not presented in the request it will be skipped.
+
+> All dates are parsed using Carbon Instance using the `Carbo::parse` method. 
+
+```php
+/**
+ * Set columns list of integers values.
+ * 
+ * @cont array  
+ */
+const DATE_DATA = ['startsAt', 'endsAt'];
+```
+
+#### The WHEN_AVAILABLE_DATA CONSTANT
+
+Sometimes some columns are not always updated, for example when user updating his profile, the `isApprovedByAdmin` column will not be sent to the request, but when the admin controls the user profile update, the `isApprovedByAdmin` column will be updated.
+
+In this case to prevent any wrong updates for the column, adding the column to `WHEN_AVAILABLE_DATA` constant will make the repository manager to check first if the request has an incoming value for that column, if no value available in the request, the column updated will be ignored.
+
+```php
+/**
+ * Add the column if and only if the value is passed in the request.
+ * 
+ * @cont array|true  
+ */
+const WHEN_AVAILABLE_DATA = ['isApprovedByAdmin'];
+```
+
+To make all columns optional, you can set the value of `WHEN_AVAILABLE_DATA` constant to be `true`, in this case all columns of the repository will be optional.
+
+```php
+/**
+ * In this case all columns will be checked for its value in the request first.
+ * 
+ * @cont true  
+ */
+const WHEN_AVAILABLE_DATA = true;
+```
+
+### More Complicated Data
+
+As the previous constants provide a nice and simple way to update data in the model, that is not always the case for all kind of data.
+
+In this case, the `setData` method will help us to add additional data to our model.
+
+```php
+/**
+ * Set any extra data or columns that need more customizations
+ * Please note this method is triggered on create or update method
+ * 
+ * @param   Model $model
+ * @param   \Illuminate\Http\Request $request
+ * @return  void
+ */
+protected function setData($model, $request) 
+{
+    // do whatever you want here with the model
+}
+```
+
+> Please note that this is an abstract method in all repository managers and `MUST` be implemented. 
+
+> This method is called after managing all of the previous constants.
+
+To check if this operation is an update or a create operation, check the model id.
+
+```php
+/**
+ * Set any extra data or columns that need more customizations
+ * Please note this method is triggered on create or update method
+ * 
+ * @param   Model $model
+ * @param   \Illuminate\Http\Request $request
+ * @return  void
+ */
+protected function setData($model, $request) 
+{
+    if ($model->id) {
+        // now we're calling the `setData` method from the `update` method
+    } else {
+        $model->isApprovedByAdmin = false; // when creating only
     }
 }
 ```
 
-Now we implemented the `create` method to create new user.
+> There are more constants in the [MongoDB Manager](./mongodb-repository-manager) That works only with it. 
 
-Once we've created our user record, then we checked if there are any permissions sent `array of permission ids`.
+## List Constants And Methods
 
+The previous constants and methods work only with `create` and `update` as a replacement for your own implementation. 
 
-Now let's try this method on our controller
-
-UsersController.php
+The same applies to the `list(array $options)` method.
 
 ```php
 
-    /**
-     * Create new user
-     * 
-     * @param  \Illuminate\Http\Request $request
-    * @return \Response|string
-    */
-    public function store(Request $request) 
-    {
-        $usersRepository = repo('users');
+/**
+ * Filter by columns used with `list` method only
+ * 
+ * @const array
+ */
+const FILTER_BY = [];
 
-        $user = $usersRepository->create($request);
+/**
+ * Set all filter class you will use in this module
+ * 
+ * @const array 
+ */
+const FILTERS = [
+    Filter::class
+];
 
-        // continue your coding flow 
-    }
+/**
+ * Determine wether to use pagination in the `list` method
+ * if set null, it will depend on pagination configurations
+ * 
+ * @const bool
+ */
+const PAGINATE = null;
 
-```
+/**
+ * Number of items per page in pagination
+ * If set to null, then it will taken from pagination configurations
+ * 
+ * @const int|null
+ */
+const ITEMS_PER_PAGE = null;
 
-Now let's see how to update user info.
-
-## Update Method
-
-Now let's implement the `update` method.
-
-Add it after `create` method.
-
-UsersRepository.php
-```php
-    /**
-     * {@inheritDoc}
-     */ 
-    public function update(int $id, Request $request): User
-    {
-        $user = User::find($id);
-
-        $user->first_name = $request->first_name;
-        $user->last_name = $request->last_name;
-        $user->email = $request->email;
-        
-        if ($request->image) {
-            $user->image = $request->image->store('images');
-        }
-
-        if ($request->password) {
-            $user->password = bcrypt($request->password);
-        }
-
-        $user->save();
-
-        // clear all permissions 
-        $user->permissions->delete();
-
-        if ($request->permissions) {
-            foreach ($request->permissions as $permissionId) {
-                $permission = Permission::find($permissionId);
-
-                $user->permissions->save($permission);
-            }
-        }
-
-        return $user;
-    }
-```
-
-Same thing we did in the **create** method, we did it too in `update` method with some updates.
-
-As in the updating user it may or may not change its password so we needed to check it.
-
-And for the permissions, we've to delete all of the previous permissions to add the new ones or there will be a duplicate or incorrect permissions for the user.
-
-
-Now let's call our **update** method 
-
-UsersController.php
-```php
-
-    /**
-     * Update user info
-     * 
-     * @param  \Illuminate\Http\Request $request
-    * @param  int $Id
-    * @return \Response|string
-    */
-    public function update(Request $request, int $id) 
-    {
-        $usersRepository = repo('users');
-
-        $user = $usersRepository->update($id, $request);
-
-        // continue your coding flow 
-    }
-```
-
-## Has method
-
-Wait!, we can't update user info before we make sure that the user exists in the first place.
-
-So we'll check the user existence **In your controller for example** 
-
-UsersRepository.php
-```php
-    /**
-     * {@inheritDoc}
-     */ 
-    public function has(int $id): bool
-    {
-        return (bool) User::find($id);
-    }
-```
-
-let's go back again to `UsersController.php` to update our `update` method there.
-
-UsersController.php
-```php
-
-    /**
-     * Update user info
-     * 
-     * @param  \Illuminate\Http\Request $request
-    * @param  int $Id
-    * @return \Response|string
-    */
-    public function update(Request $request, int $id) 
-    {
-        $usersRepository = repo('users');
-
-        if (! $usersRepository->has($id)) {
-            // return bad request 
-        }
-
-        $user = $usersRepository->update($id, $request);
-
-        // continue your coding flow 
-    }
-```
-
-## Delete method
-So now we created our user and updated its info, now let delete it.
-
-UsersRepository.php
-```php
-    /**
-     * {@inheritDoc}
-     */ 
-    public function delete(int $id): bool
-    {
-        $user = User::find($id);
-
-        // first remove user permissions
-        $user->permissions->delete();
-
-        // now remove user record
-        $user->delete();
-
-        return true;
-    }
-```
-
-So we deleted our user record and his permissions as well so our database now is clean from that user :D.
-
-Now let's implement our destroy method on our controller
-
-
-UsersController.php
-```php
-
-    /**
-     * Delete user
-     * 
-    * @param  int $Id
-    * @return \Response|string
-    */
-    public function destroy(int $id) 
-    {
-        $usersRepository = repo('users');
-
-        $usersRepository->delete($id);
-
-        // continue your coding flow 
-    }
-```
-
-## List method
-List method is considered to be our primary method as it will be the mostly used method in the repository in general.
-
-This method is used to `fetch` | `retrieve` | `get` set of records based on the given options to it.
-
-It should cover all kinds of filtrations, pagination, custom selection and ordering.
-
-Let's Stop talking and start coding.
-
-
-This time i will write the method call then the implementation code
-
-
-UsersController.php
-```php
-    /**
-     * Get users list
-     * 
-     * @param  \Illuminate\Http\Request $request
-    * @return \Response|string
-     */
-    public function index(Request $request)
-    {
-        $usersRepository = repo('users');
-
-        $users = $usersRepository->list([
-            'select' => ['id', 'name', 'email'],   
-            'orderBy' => [$request->order_by, $request->sort],
-        ]);
-    }
-```
-
-UsersRepository.php
-```php
-
-namespace App\Repositories\Users;
-
-use App\Models\User\User;
-use Illuminate\Support\Arr;
-use App\Models\User\Permission;
-use Illuminate\Support\Collection;
-use HZ\Illuminate\Mongez\Contracts\RepositoryInterface;
-
-class UsersRepository implements RepositoryInterface
+/**
+ * Manage Selected Columns
+ *
+ * @return void
+ */
+protected function select()
 {
-    /**
-     * {@inheritDoc}
-     */ 
-    public function list(array $options): Collection
-    {
-        // Let's create our query object
-        $query = new User;
-        
-        // adjust our filtering 
-        if (! empty($options['select'])) {
-            $select = $options['select'];
+    //
+}
 
-            // pass our select columns to the select method
-            $query->select(...$select);
-        }
-    }
-```
-
-Because this method will have more options than the others, so i will chunk its code to make it easier to follow and not making thing get messy :D.
-
-Now we added two more classes in the `use` section.
-The `Collection` as it is going to be our return type of the method.
-
-The `Arr` class that we will use it later in this example.
-
-So far we just created new object of our user model then checked if there is a `select` option is passed to our options list and if it is not empty then we will send it directly to the select method
-
-In our controller, we passed the `select` options with the given array of `['id', 'name', 'email']` which is fine by now.
-
-But if we executed our query with the given selected columns it will throw an error to tell us that the column `name` is not found in our users table.
-
-The `name` here is meant to be the concatenation of the `first_name` and `last_name` so we need to do that in our list method.
-
-
-UsersRepository.php
-```php
-
-    /**
-     * {@inheritDoc}
-     */ 
-    public function list(array $options): Collection
-    {
-        // Let's create our query object
-        $query = new User;
-        
-        // adjust our filtering 
-        if (! empty($options['select'])) {
-            $select = $options['select'];
-
-            // check if the name value is in the select array
-            if (in_array('name', $select)) {
-                $select = Arr::remove($select, 'name');
-
-                $query->selectRaw('CONCAT(first_name, " ", last_name) as name');
-            }
-
-            // add the rest of the select columns
-            $query->select(...$select);
-        }
-    }
-```
-
-Now we checked if the name is in our array, then we will remove it using the [Arr::remove()](./helpers/arr#remove) method.
-
-then we made our concatenation between the first and the last name using the `selectRaw` method.
-
-Now let's go for the order by part.
-
-UsersRepository.php
-```php
-
-    /**
-     * {@inheritDoc}
-     */ 
-    public function list(array $options): Collection
-    {
-        // Let's create our query object
-        $query = new User;
-        
-        // adjust our filtering 
-        if (! empty($options['select'])) {
-            $select = $options['select'];
-
-            // check if the name value is in the select array
-            if (in_array('name', $select)) {
-                $select = Arr::remove($select, 'name');
-
-                $query->selectRaw('CONCAT(first_name, " ", last_name) as name');
-            }
-
-            // add the rest of the select columns
-            $query->select(...$select);
-        }
-
-
-        // order by  
-        // default order is by id from new to old 
-        $column = 'id';
-        $direction = 'DESC';
-
-        // it should be sent like:
-        // 'orderBy' => ['id', 'DESC']
-        if (! empty($options['orderBy'])) {
-            list($column, $direction) = $options['orderBy'];
-        }
-        
-        $query->orderBy($column, $direction);
-
-        return $query->get();
-    }
-```
-
-So we set our default order by column and direction then checked if the order by key is sent to our options then last step is to `get` the records.
-
-## Get method 
-
-The `get` method differs from the `list` method that the list method send minimal info about the user and it also sends many records, unlike the `get` method which retrieves one user only but with full details.
-
-
-UsersRepository.php
-```php
-namespace App\Repositories\Users;
-
-use App\Models\User\User;
-use Illuminate\Support\Arr;
-use App\Models\User\Permission;
-use Illuminate\Support\Collection;
-use App\Items\User\User as UserItem;
-use HZ\Illuminate\Mongez\Contracts\RepositoryInterface;
-
-class UsersRepository implements RepositoryInterface
+/**
+ * Do any extra filtration here
+ * 
+ * @return  void
+ */
+protected function filter() 
 {
-    /**
-     * {@inheritDoc}
-     */ 
-    public function get(int $id): UserItem
-    {
-        $user = User::find($id);
+    // 
+}
 
-        return new UserItem($user);
-    }
-```
-
-> We added the `UserItem` as its required as a return type for the `get` method, see [RepositoryInterface](./repository-contract). 
-
-Learn more about Items [here](./items).
-
-A very simple `get` method, we will get the uer object then send it to our User Item object to handle it 
-
-We need from this user `id`, `email`, `name`, `full image url` and `array of permission ids`.
-
-SO let's head to our User Item class in `app/Items/User/User.php`
-
-```php
-namespace App\Items\User;
-
-use HZ\Illuminate\Mongez\Managers\Item;
-
-class User extends Item 
+/**
+ * Get a specific record with full details
+ * 
+ * @param  int id
+ * @return mixed
+ */
+public function get(int $id) 
 {
-    /**
-     * Set the data that will be returned in the json response
-     * 
-     * @return array
-     */
-    public function send(): array
-    {
-        return [
-            'id' => $this->id,
-            'email' => $this->email,
-            'name' => $this->first_name . ' ' . $this->last_name,
-            'image' => url($this->image),
-            'permissions' => $this->permissions->pluck('permission_id'), // the permissions property will fetch the user permissions from its model
-        ];
-    }
+    //
 }
 ```
-
-
-And that's it. now our User details is ready to be sent.
-
-UsersController.php
-```php
-    /**
-     * Get user details
-     * 
-     * @param int $Id
-     * @return \Response|string
-     */
-    public function show(int $id)
-    {
-        $usersRepository = repo('users');
-
-        if (! $usersRepository->has($id)) {
-            // return bad request or not found error
-        }
-
-        $user = $usersRepository->get($id);
-
-        // to get the info we made
-        $userDetails = $user->send();
-    }
-```
-
-Mainly the `send` method is automatically called in json responses so you won't need to call the `send` method. 
-
-UsersApiController.php
-```php
-    /**
-     * Get user details
-     * 
-     * @param int $Id
-     * @return json
-     */
-    public function show(int $id)
-    {
-        $usersRepository = repo('users');
-
-        if (! $usersRepository->has($id)) {
-            // return bad request or not found error
-        }
-
-        $user = $usersRepository->get($id);
-
-        return response()->json([
-            'user' => $user,
-        ]);
-    }
-```
-
-# Repository Manager
-There is a powerful `Manager` for repositories that is shipped with the package, the [RepositoryManager](./repository-manager) which will make your repositories extremely managed.**** 

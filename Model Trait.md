@@ -1,20 +1,17 @@
 # ModelTrait
-This trait is mainly used to add the `loggers` based on current writing operation.
-
-# Usage
-Just add this trait to any model you want to have the `*_by` loggers automatically handled. 
+This trait provides many utilities for being used in any model such as adding the `loggers`.
 
 > Please note that all models here use `softDeletes` for deleting records as loggers work only with `softDeletes`.
 
 # Example
-In your `app/User.php`, include the trait in the beginning of it.
+In your `Model.php`, include the trait in the beginning of it.
 
-`appUser.php`
+`User.php`
 
 ```php
 <?php
 
-namespace App;
+namespace App\Modules\Users\Models;
 
 use Illuminate\Auth\MustVerifyEmail;
 use Illuminate\Notifications\Notifiable;
@@ -53,7 +50,6 @@ public function store(Request $request)
 # Customizing the *_by fields names
 
 If you're using a different name for any of the *_by family, feel free to modify it based on your needs.
-
 
 ```php
 <?php
@@ -96,6 +92,64 @@ class User extends Authenticatable
 }
 ```
 
+# Disable Update Time
+
+In some situations, you may need to disable updating the model updated_at column.
+
+This can be done by setting the static property `disableUpdateTime` to be true.
+
+> defaults to false.
+
+`Model.php`
+```php
+    /**
+     * If set to true, it will disable updated by during timeline
+     *
+     * @var boolean
+     */
+    public static $disableUpdateTime = false;
+```
+
+# Available Methods
+- [pluck](#pluck)
+- [except](#except)
+- [getTableName](#Model table name)
+- [info](#info)
+- [uses](#uses)
+- [getId](#getId)
+
+# pluck
+
+`pluck(...array $columns): array`
+
+Get only the given column names values from the model.
+
+```php
+$user = User::find(1);
+
+$basicUser = $user->pluck(['id', 'name', 'email']); // ['id' => 1, 'name' => 'Hasan', 'email' => 'hassanzohdy@gmail.com']
+
+// can be also passed as arguments instead of array elements
+$basicUser = $user->pluck('id', 'name', 'email'); // ['id' => 1, 'name' => 'Hasan', 'email' => 'hassanzohdy@gmail.com']
+
+```
+
+# except
+
+`except(...array $columns): array`
+
+Get all model attributes except the given column names.
+
+```php
+// model columns: `id` | `name` | `email` | `created_at` | `updated_at`
+$user = User::find(1);
+
+$basicUser = $user->except(['id', 'created_at', 'updated_at']); // ['name' => 'Hasan', 'email' => 'hassanzohdy@gmail.com']
+
+// can be also passed as arguments instead of array elements
+$basicUser = $user->except('id', 'created_at', 'updated_at'); // ['name' => 'Hasan', 'email' => 'hassanzohdy@gmail.com']
+
+```
 
 # Model table name
 
@@ -107,5 +161,43 @@ Now you can achieve this by calling the static method `getTableName` directly fr
 echo User::getTableName(); // users
 ```
 
-# Model Manager
-This trait is used in the [Model Manager](./Model-Manager) so you can easily extend the manager instead of the base `Eloquent` model. 
+
+# info
+`info(): array`
+
+This method returns current model attributes.
+
+> This method is just an alias to `getAttributes` method, but the latter one is too long xD. 
+
+```php
+
+$post = Post::find(1); 
+
+dd($post->info()); // same return as $post->getAttributes()
+```
+
+# uses
+Check if current model using the given trait 
+`uses(string $traitClass): bool`
+
+```php
+
+$user = User::find(1);
+
+echo $user->uses(SoftDeletes::class); // true|false
+```
+
+# getId
+Get the id of the model, if the model is being created then it will return the next id.
+`getId(): int`
+
+```php
+$user = User::find(1);
+
+echo $user->getId(); // 1
+
+$newUser = new User;
+
+echo $newUser->getId(); // 2
+
+```

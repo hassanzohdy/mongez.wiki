@@ -872,6 +872,10 @@ A `users.deleting` event will be triggered, that can be listened to in the `mong
 
 > Again, if the `EVENT` constant is empty or not defined, the `NAME` constant value will be used as event namespace.
 
+Every triggered event in the repository is namespaced with the event/repository name.
+
+For example the `creating` event is triggered as `event|repositoryName.event` for example, `users.creating`.
+
 Also, If `onDeleting` method is defined in the repository it will be called.
 
 `UsersRepository.php`
@@ -891,8 +895,7 @@ In this case before the user model delete method is called, the `onDeleting` met
 
 Here are the list of events with passed arguments.
 
-
-| Event Name | Triggered | Repository Method Signature |
+| Event Name | Description | Repository Method Signature |
 | -------- | -------- | -------- |
 | `listing`     | Triggered Before executing list query.     |  `onListing($modelQuery): void`    |
 | `list`     | Triggered After query method is executed, the collection list is sent and it must return collection as well.     |  `onList(Collection $collection): Collection`    |

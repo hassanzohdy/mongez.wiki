@@ -12,5 +12,3 @@ Managers should be used to **encapsulate** common methods between same classes l
 - [Json Resource Manager](./json-resource-manager)
 - [Api Controller](./api-controller)
 - [Admin Api Controller](./admin-api-controller)
-- [View Controller](./view-controller)
-- [Admin View Controller](./admin-view-controller)

@@ -14,8 +14,10 @@ Repositories are your database handler for each `module` | `section` of your app
     - [Repository Interface](./repository-contract)
 - Traits
     - [Repository Trait](./repository-trait)
+- Events
 - Helpers
     - [repo()](./helper-functions#repo)
+    - [Filters](./repository-filters)
 
 # Repositories Configurations
 
@@ -39,9 +41,9 @@ A repository is created when creating any module automatically.
 Every repository has a `name` that is being used to identify itself and we'll talk about why it's important later.
 
 # Repository Managers
-There are two repository managers in Mongez, one for MYSQL and one for MongoDB databases.
+There are two repository managers in Mongez, one for `MYSQL` and one for `MongoDB` databases.
 
-Each one will make working with data in models very much easier.
+Each one will make working with data very much smoothy.
 
 # Repository Main Responsibilities
 As listed in [Repository Interface](./repository-contract), each repository contains 6 main methods that are responsible for `CRUD` operations, mainly the repository managers will mostly manage these methods for you.   
@@ -211,6 +213,55 @@ The `NAME` constant is defining the alias name for the repository.
 The next constant is `MODEL` this is the primary model class name which will be used for all queries in the repository.
 
 The last one is `RESOURCE`, it is used with the `list` and `get` methods to map the `MODEL` data into an `array` resource.  
+
+# Getting an instance for a repository 
+
+Every repository is by default a `Singleton`, and there a many ways to get the repository instance.
+
+> No matter how many times you call the repository by any of the below methods, it will return the same object every time. 
+
+### Using App::make method
+
+The first one is by using the `App::make()` method to get our repository instance.
+
+`PostsController.php`
+
+```php
+$postsRepository = App::make(PostsRepository::class);
+```
+
+### Using Repository Trait
+
+Any [ApiController](./api-controller) OR [AminApiController](./admin-api-controller) OR Any Repository Class that extends A [Repository Manager](#repository-managers) can call any repository directly by it name.
+
+All of the above classes inject [Repository Trait](./repository-trait) inside it. 
+
+> To use the repository trait outside these classes, checkout the [Repository Trait](./repository-trait). 
+
+`PostsRepository.php`
+```php
+protected function setData($model, $request)
+{
+    $user = $this->usersRepository->getModel(1);
+}
+```
+
+To call any repository, call a dynamic property name followed by `Repository` keyword to dynamically get the object of the corresponding repository.
+
+For example if we've a repository with `NAME` >> `bigMac`, to call it we do as follows:
+
+```php
+$bigMacRepository = $this->bigMacRepository;
+```
+
+### Using repo function
+
+Another easy way is to use [repo()](./helper-functions#repo) function and pass to it an argument of the repository name.
+
+`SomeClass.php`;
+```php
+$usersRepository = repo('users');
+```
 
 ### Creating And Updating Data By Repository Managers
 
@@ -515,10 +566,9 @@ protected function setData($model, $request)
 
 The previous constants and methods work only with `create` and `update` as a replacement for your own implementation. 
 
-The same applies to the `list(array $options)` method.
+The same applies to the `list(array $options)` method, here are the available constants and methods.
 
 ```php
-
 /**
  * Filter by columns used with `list` method only
  * 
@@ -552,16 +602,6 @@ const PAGINATE = null;
 const ITEMS_PER_PAGE = null;
 
 /**
- * Manage Selected Columns
- *
- * @return void
- */
-protected function select()
-{
-    //
-}
-
-/**
  * Do any extra filtration here
  * 
  * @return  void
@@ -570,15 +610,217 @@ protected function filter()
 {
     // 
 }
+```
+
+Let's take it step by step.
+
+### The Filter method
+
+This method is called once you call the `list` method, as this will help you filtering your query with various options.
+
+Let's take an example to illustrate it in more depth:
+
+`PostsController.php`
+```php
+$posts = $this->postsRepository->list([
+    'status' => 'active'
+]);
+```
+
+In the previous example we need to get only all active posts from our `PostsRepository` Class.
+
+Now let's do our filter in the `filter` method:
+
+`PostsRepository.php`
+
+```php
+/**
+ * Do any extra filtration here
+ * 
+ * @return  void
+ */
+protected function filter() 
+{
+    // 
+    $status = $this->option('status');
+
+    if ($status) {
+        $this->query->where('status', $status);
+    }
+}
+```
+
+Let's analyze our previous example.
+
+First off, we've a `option` method that can bring us any value from the passed array to the `list` method.
+
+So now we'll check if the `status` option is passed, if so we'll call the `query` property to do our filter.
+
+> The `query` property is an instance of the provided model.
+
+The option Method:
+`option(string $key, mixed $defaultValue): mixed`
+
+# A Very Important Concept about naming options
+
+As the `list` method takes list of options, it's so important to pass to it a meaningful names that are not related to database columns.
+
+For example, if we need to list all posts that belong to certain category, it should look like:
+
+`PostsController.php`
+
+```php
+
+$posts = $this->postsRepository->list([
+    'category' => 92,
+]);
+```
+
+And in our repository:
+
+`PostsRepository.php`
+
+```php
+/**
+ * Do any extra filtration here
+ * 
+ * @return  void
+ */
+protected function filter() 
+{
+    // 
+    $categoryId = $this->option('category');
+
+    if ($category) {
+        $this->query->where('category_id', $categoryId);
+    }
+}
+```
+
+DO NOT do as follows:
+
+`PostsController.php`
+
+```php
+$posts = $this->postsRepository->list([
+    'category_id' => 92,
+]);
+```
+
+`PostsRepository.php`
+
+```php
+/**
+ * Do any extra filtration here
+ * 
+ * @return  void
+ */
+protected function filter() 
+{
+    // 
+    $categoryId = $this->option('category_id');
+
+    if ($category) {
+        $this->query->where('category_id', $categoryId);
+    }
+}
+```
+
+By using the first method it will ensure that we won't have to change every call we did to our posts repository if there are any changes occurred later. 
+
+### The Filter By constant
+
+Our Joker here is the `FILTER_BY` constant, as it will handle most of our query filters.
+
+This filter contains list of options to be used in the `list()` method query.
+
+It works by setting list of `FILTERS` in the `FILTERS` constants.
+
+ِCheck how to set custom [filters in depth](./repository-filters). 
+
+So now let's see how does it work in action.
+
+`UsersRepository.php`
+
+```php
+/**
+ * Filter by columns used with `list` method only
+ * 
+ * @const array
+ */
+const FILTER_BY = [
+    '=' => [
+        'status',
+    ],
+    'int' => [
+        'category' => 'category_id',
+    ],
+    'in' => [
+        'tags'
+    ],
+    'like' => [
+        'title' => ['post_title', 'post_description'],
+    ]
+];
 
 /**
- * Get a specific record with full details
+ * Set all filter class you will use in this module
  * 
- * @param  int id
- * @return mixed
+ * @const array 
  */
-public function get(int $id) 
-{
-    //
-}
+const FILTERS = [
+    Filter::class
+];
+```
+
+And here is our list method call:
+
+`SomeController.php`
+```php
+$posts = $this->postsRepository->list([
+    'status' => 'active',
+    'category' => 123,
+    'title' => 'The Big Title',
+    'tags' => ['Tag 1', 'Tag 2'],
+]);
+```
+
+Now let's examine each option one by one.
+
+The `=` operator here we need to match the exact value, so our query will look like:
+
+```php
+$this->query->where('status', 'active');
+```
+
+The next operator is `int`, this works exactly like the `=` operator except it casts the value into integer one.
+
+```php
+$this->query->where('category_id', (int) $category);
+```
+
+Here is a full list of available default options:
+
+```
+'=' => 'Check if column is equal to the given value',
+'>' => 'Check if column is greater than the passed value',
+'<' => 'Check if column is les than the passed value',
+'>=' => 'Check if column is greater than or equal the passed value',
+'<=' => 'Check if column is less than or equal the passed value',
+'like' => 'Check if column value is like passed value',
+'in'   => 'Check if column is has any of the given array values',        
+'notIn' => 'Check if column is has none of the given array values',
+'inInt' => 'Check if column is has any of the given array of integer values',
+'notInInt' => 'Check if column is has none of the given array integer values',
+'null' => 'Check if column is null',
+'notNull' => 'Check if column is not null',
+'inBool' => 'Check if column value is matching one of the given boolean value',
+'inBoolean' => 'Check if column value is matching one of the given boolean values',
+'notInBool' => 'Check if column value is not matching any of given boolean values',
+'inFloat' => 'Check if column value is matching any of the given float values',
+'notInFloat' => 'Check if column value is not matching any of the given float values',
+'int' => 'Check if column value is matching the given integer value',
+'float' => 'Check if column value is matching the given float value',
+'bool' => 'Check if column value is matching the given boolean value',
+'boolean' => 'Check if column value is matching the given boolean value',
 ```

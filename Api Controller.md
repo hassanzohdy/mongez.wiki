@@ -2,11 +2,13 @@
 
 This Api Controller class is an abstract manager `class` that will manage all api responses.
 
-# Class Location
+# Class Namespace
 
 `HZ\Illuminate\Mongez\Managers\ApiController`
 
-# Base Repository
+> This class extends `Illuminate\Routing\Controller`.
+
+# Base Controller
 
 Every Generated Api Controller from the `engez:module` contains the responsible repository that will manage most of the database requests.
 

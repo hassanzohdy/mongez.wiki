@@ -12,12 +12,11 @@ Repositories are your database handler for each `module` | `section` of your app
 - [Repository Structure](#repository-structure)
 - Contracts
     - [Repository Interface](./repository-contract)
-- Traits
-    - [Repository Trait](./repository-trait)
 - [Repository Events](#repository-events)
 - Helpers
     - [repo()](./helper-functions#repo)
     - [Filters](./repository-filters)
+- [Repository Trait](#repository-trait)
 
 # Repositories Configurations
 
@@ -853,14 +852,13 @@ const EVENT = '';
  */
 const EVENTS_LIST = [
     'listing' => 'onListing',
-    'filtering' => 'filters',
     'list' => 'onList',
     'creating' => 'onCreating',
     'create' => 'onCreate',
-    'saving' => 'onSaving',
-    'save' => 'onSave',
     'updating' => 'onUpdating',
     'update' => 'onUpdate',
+    'saving' => 'onSaving',
+    'save' => 'onSave',
     'deleting' => 'onDeleting',
     'delete' => 'onDelete',
 ];
@@ -908,3 +906,18 @@ Here are the list of events with passed arguments.
 | `delete`     | Triggered after deleting the record.     |  `onDelete($modelQuery, $recordId): void`    |
 
 > Please note that all event methods defined in the repository `MUST BE` defined as public.
+
+# Repository Traits
+
+All repositories use the [Repository Trait](./repository-trait), so you can access any repository from all repositories.
+
+`PostsRepository`
+```php
+/**
+ * {@inheritDoc}
+ */
+public function setData($model, Request $request)
+{
+    $user = $this->usersRepository->getModel($request->user_id);
+} 
+```

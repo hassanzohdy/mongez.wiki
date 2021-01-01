@@ -116,17 +116,19 @@ See full documentation about new projects [here](./quick-start-projects).
 
 # Todo
 
-- Database
-    - `whereLocationNear`: for MYSQL.
-- UI
-    - Full UI Management.
-- Access Token
-    - Using Standard JWT
-- Adding Unit Testing
-- Adding Docker
-- Adding Circle CI
-- Separating Database Managers into standalone ones.
-    - Repository Manager
-    - Filter Manager
-- Create An Extendable User Repository, ie Customer Repository
-    - For Login|Forget Password|Reset Password...etc
+- [ ] Database
+    - [ ] `whereLocationNear`: for MYSQL.
+-  [ ] UI
+    -  [ ] Full UI Management.
+-  [ ] Access Token
+    -  [ ] Using Standard JWT
+-  [ ] Adding Unit Testing
+-  [ ] Adding Docker
+-  [ ] Adding Circle CI
+-  [ ] Separating Database Managers into standalone ones.
+    -  [ ] Repository Manager
+    -  [ ] Filter Manager
+-  [ ] Create An Extendable User Repository, ie Customer Repository
+    -  [ ] For Login|Forget Password|Reset Password...etc
+- [ ] GraphQL 
+- [ ] Unit Testing 

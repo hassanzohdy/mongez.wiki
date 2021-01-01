@@ -14,7 +14,7 @@ Repositories are your database handler for each `module` | `section` of your app
     - [Repository Interface](./repository-contract)
 - Traits
     - [Repository Trait](./repository-trait)
-- Events
+- [Repository Events](#repository-events)
 - Helpers
     - [repo()](./helper-functions#repo)
     - [Filters](./repository-filters)
@@ -614,6 +614,10 @@ protected function filter()
 
 Let's take it step by step.
 
+## The Model Query property
+When calling the `list` method, a new query is initialized from the repository model and set to `$this->query` property to be used later in the `select` and `filter` methods.
+
+
 ### The Filter method
 
 This method is called once you call the `list` method, as this will help you filtering your query with various options.
@@ -824,3 +828,83 @@ Here is a full list of available default options:
 'bool' => 'Check if column value is matching the given boolean value',
 'boolean' => 'Check if column value is matching the given boolean value',
 ```
+
+# Repository Events
+
+Every repository triggers some events during its operations either before or after operation.
+
+> Events here are using [Mongez Events System](./events).
+
+There is an `EVENTS_LIST` constant that list all events that work with basic operations.
+
+```php
+/**
+ * Event name to be triggered
+ * If empty, the repository name will be used instead
+ *
+ * @const string
+ */
+const EVENT = '';
+
+/**
+ * List of events 
+ *
+ * @const array
+ */
+const EVENTS_LIST = [
+    'listing' => 'onListing',
+    'filtering' => 'filters',
+    'list' => 'onList',
+    'creating' => 'onCreating',
+    'create' => 'onCreate',
+    'saving' => 'onSaving',
+    'save' => 'onSave',
+    'updating' => 'onUpdating',
+    'update' => 'onUpdate',
+    'deleting' => 'onDeleting',
+    'delete' => 'onDelete',
+];
+```
+
+Let's take an example to see how this work.
+
+Assuming we're deleting a user, so we'll call the `delete` method, but we may need to do some actions before deleting the user like removing its profile image for instance.
+
+A `users.deleting` event will be triggered, that can be listened to in the `mongez.php` config file in the `events` list.
+
+> Again, if the `EVENT` constant is empty or not defined, the `NAME` constant value will be used as event namespace.
+
+Also, If `onDeleting` method is defined in the repository it will be called.
+
+`UsersRepository.php`
+```php
+/**
+ * {@inheritDoc}
+ */
+public function onDeleting($userModel, $userId)
+{
+    // do something 
+}
+```
+
+In this case before the user model delete method is called, the `onDeleting` method will be called.
+
+## Repository Events List
+
+Here are the list of events with passed arguments.
+
+
+| Event Name | Triggered | Repository Method Signature |
+| -------- | -------- | -------- |
+| `listing`     | Triggered Before executing list query.     |  `onListing($modelQuery): void`    |
+| `list`     | Triggered After query method is executed, the collection list is sent and it must return collection as well.     |  `onList(Collection $collection): Collection`    |
+| `creating`     | Triggered Before creating new record.     |  `onCreating($model, Request $request): void`    |
+| `create`     | Triggered When the record is created.     |  `onCreate($model, Request $request): void`    |
+| `updating`     | Triggered Before updating the record, the model with new data is sent in the first argument and the model with the old data sent in the third argument.     |  `onUpdating($model, Request $request, $oldModel): void`    |
+| `update`     | Triggered after the record is updated, the model with new data is sent in the first argument and the model with the old data sent in the third argument.     |  `onUpdate($model, Request $request, $oldModel): void`    |
+| `saving`     | Triggered Before creating or updating the record, the model with new data is sent in the first argument and the model with the old data sent in the third argument if the operation is update.     |  `onSaving($model, Request $request, $oldModel = null): void`    |
+| `update`     | Triggered after the record is created updated, the model with new data is sent in the first argument and the model with the old data sent in the third argument if the operation is update.     |  `onSave($model, Request $request, $oldModel = null): void`    |
+| `deleting`     | Triggered Before deleting the record.     |  `onDeleting($modelQuery, $recordId): void`    |
+| `delete`     | Triggered after deleting the record.     |  `onDelete($modelQuery, $recordId): void`    |
+
+> Please note that all event methods defined in the repository `MUST BE` defined as public.

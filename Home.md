@@ -124,8 +124,8 @@ See full documentation about new projects [here](./quick-start-projects).
     -  [ ] Get Single Record Request
     -  [ ] Get list of records Request
     -  [ ] Custom Request
-    - [ ] MongoDB
-        - [ ] Update Other Models when Model is updated.
+- [ ] MongoDB
+    - [ ] Update Other Models when Model is updated.
 -  [ ] Enhance Generating Files
 -  [ ] Enhance Generating Routes
 -  [ ] Enhance Generating MongoDB Model

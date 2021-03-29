@@ -116,21 +116,33 @@ See full documentation about new projects [here](./quick-start-projects).
 
 # Todo
 
-- [ ] Database
-    - MYSQL
-    - [ ] `whereLocationNear` method
-    - MongoDB
+-  [ ] Fix Uploading Single/Multi Images
+-  [ ] Unit Testing
+    -  [x] Create Request
+    -  [x] Delete Request
+    -  [ ] Update Request
+    -  [ ] Get Single Record Request
+    -  [ ] Get list of records Request
+    -  [ ] Custom Request
+    - [ ] MongoDB
         - [ ] Update Other Models when Model is updated.
--  [ ] UI
-    -  [ ] Full UI Management.
--  [ ] Access Token
-    -  [ ] Using Standard JWT
--  [ ] Adding Unit Testing
--  [ ] Adding Docker
--  [ ] Adding Circle CI
+-  [ ] Enhance Generating Files
+-  [ ] Enhance Generating Routes
+-  [ ] Enhance Generating MongoDB Model
+    -  [ ] Add Shared Info Constant
 -  [ ] Separating Database Managers into standalone ones.
     -  [ ] Repository Manager
     -  [ ] Filter Manager
+-  [ ] UI
+    -  [ ] Full UI Management.
+-  [ ] Module Builder Wizard
+-  [ ] Cloneable Modules
+-  [ ] Access Token
+    -  [ ] Using Standard JWT
 -  [ ] Create An Extendable User Repository, ie Customer Repository
     -  [ ] For Login|Forget Password|Reset Password...etc
+- [ ] MYSQL
+    - [ ] `whereLocationNear` method
+-  [ ] Adding Docker
+-  [ ] Adding Circle/Trivas CI
 - [ ] GraphQL 

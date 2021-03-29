@@ -904,7 +904,7 @@ Here are the list of events with passed arguments.
 | `updating`     | Triggered Before updating the record, the model with new data is sent in the first argument and the model with the old data sent in the third argument.     |  `onUpdating($model, Request $request, $oldModel): void`    |
 | `update`     | Triggered after the record is updated, the model with new data is sent in the first argument and the model with the old data sent in the third argument.     |  `onUpdate($model, Request $request, $oldModel): void`    |
 | `saving`     | Triggered Before creating or updating the record, the model with new data is sent in the first argument and the model with the old data sent in the third argument if the operation is update.     |  `onSaving($model, Request $request, $oldModel = null): void`    |
-| `update`     | Triggered after the record is created updated, the model with new data is sent in the first argument and the model with the old data sent in the third argument if the operation is update.     |  `onSave($model, Request $request, $oldModel = null): void`    |
+| `save`     | Triggered after the record is created updated, the model with new data is sent in the first argument and the model with the old data sent in the third argument if the operation is update.     |  `onSave($model, Request $request, $oldModel = null): void`    |
 | `deleting`     | Triggered Before deleting the record.     |  `onDeleting($modelQuery, $recordId): void`    |
 | `delete`     | Triggered after deleting the record.     |  `onDelete($modelQuery, $recordId): void`    |
 
@@ -914,7 +914,9 @@ Here are the list of events with passed arguments.
 
 All repositories use the [Repository Trait](./repository-trait), so you can access any repository from all repositories.
 
-`PostsRepository`
+For Example:
+
+`PostsRepository.php`
 ```php
 /**
  * {@inheritDoc}
